@@ -1,0 +1,82 @@
+package config
+
+import (
+	"github.com/spf13/viper"
+)
+
+type Config struct {
+	Server   ServerConfig   `mapstructure:"server"`
+	Database DatabaseConfig `mapstructure:"database"`
+	JWT      JWTConfig      `mapstructure:"jwt"`
+	Logger   LoggerConfig   `mapstructure:"logger"`
+}
+
+type ServerConfig struct {
+	Port string `mapstructure:"port"`
+	Host string `mapstructure:"host"`
+}
+
+type DatabaseConfig struct {
+	Host     string `mapstructure:"host"`
+	Port     string `mapstructure:"port"`
+	User     string `mapstructure:"user"`
+	Password string `mapstructure:"password"`
+	DBName   string `mapstructure:"dbname"`
+	SSLMode  string `mapstructure:"sslmode"`
+}
+
+type JWTConfig struct {
+	Secret     string `mapstructure:"secret"`
+	Expiration string `mapstructure:"expiration"`
+}
+
+type LoggerConfig struct {
+	Level  string `mapstructure:"level"`
+	Format string `mapstructure:"format"`
+}
+
+func Load() (*Config, error) {
+	viper.SetConfigName(".env")
+	viper.SetConfigType("env")
+	viper.AddConfigPath(".")
+	viper.AutomaticEnv()
+
+	// Set default values
+	setDefaults()
+
+	if err := viper.ReadInConfig(); err != nil {
+		// It's okay if config file doesn't exist, we'll use defaults and env vars
+		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
+			return nil, err
+		}
+	}
+
+	var config Config
+	if err := viper.Unmarshal(&config); err != nil {
+		return nil, err
+	}
+
+	return &config, nil
+}
+
+func setDefaults() {
+	// Server defaults
+	viper.SetDefault("server.port", "8080")
+	viper.SetDefault("server.host", "localhost")
+
+	// Database defaults
+	viper.SetDefault("database.host", "localhost")
+	viper.SetDefault("database.port", "5432")
+	viper.SetDefault("database.user", "postgres")
+	viper.SetDefault("database.password", "password")
+	viper.SetDefault("database.dbname", "bsmart_challenge")
+	viper.SetDefault("database.sslmode", "disable")
+
+	// JWT defaults
+	viper.SetDefault("jwt.secret", "your-secret-key")
+	viper.SetDefault("jwt.expiration", "24h")
+
+	// Logger defaults
+	viper.SetDefault("logger.level", "info")
+	viper.SetDefault("logger.format", "json")
+}
