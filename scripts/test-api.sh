@@ -165,13 +165,13 @@ test_products() {
             
             # Test DELETE product
             print_info "Testing DELETE /api/v1/products/$new_id..."
-            delete_response=$(curl -s -X DELETE "$BASE_URL/api/v1/products/$new_id" \
+            delete_status=$(curl -s -w "%{http_code}" -o /dev/null -X DELETE "$BASE_URL/api/v1/products/$new_id" \
                 -H "Authorization: Bearer $JWT_TOKEN")
             
-            if echo "$delete_response" | grep -q "successfully"; then
+            if [ "$delete_status" = "204" ]; then
                 print_success "DELETE product: Removed ID $new_id"
             else
-                print_error "DELETE product failed"
+                print_error "DELETE product failed (HTTP $delete_status)"
             fi
         else
             print_error "CREATE product failed"
@@ -224,13 +224,15 @@ test_categories() {
     # Test CREATE category (admin only)
     if [ "$JWT_TOKEN" != "" ]; then
         print_info "Testing POST /api/v1/categories (admin)..."
+        # Use a unique name with timestamp to avoid duplicates
+        timestamp=$(date +%s)
         new_category=$(curl -s -X POST "$BASE_URL/api/v1/categories" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $JWT_TOKEN" \
-            -d '{
-                "name": "Test Category",
-                "description": "Created by test script"
-            }')
+            -d "{
+                \"name\": \"Test Category $timestamp\",
+                \"description\": \"Created by test script\"
+            }")
         
         new_cat_id=$(echo "$new_category" | jq -r '.id')
         
@@ -243,6 +245,7 @@ test_categories() {
             print_info "Cleaned up test category"
         else
             print_error "CREATE category failed"
+            echo "$new_category"
         fi
     fi
 }
