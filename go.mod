@@ -1,4 +1,4 @@
-module bsmart-backend-challenge
+module github.com/develpudu/bsmart-backend-challenge
 
 go 1.25.1
 
