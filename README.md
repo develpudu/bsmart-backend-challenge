@@ -32,7 +32,8 @@ The project follows **Clean Architecture** principles with clear separation of c
 │   ├── server/           # Server setup and routing
 │   └── websocket/        # WebSocket hub and client management
 ├── pkg/                  # Public/shared utilities
-└── docs/                 # Documentation
+├── docs/                 # API documentation (Swagger/OpenAPI)
+└── documentation/        # Project documentation
 ```
 
 ## 🛠️ Technology Stack
@@ -60,7 +61,7 @@ The project follows **Clean Architecture** principles with clear separation of c
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/develpudu/bsmart-backend-challenge.git
    cd bsmart-backend-challenge
    ```
 
@@ -83,7 +84,7 @@ The project follows **Clean Architecture** principles with clear separation of c
 
 1. **Clone and setup**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/develpudu/bsmart-backend-challenge.git
    cd bsmart-backend-challenge
    cp .env.example .env
    ```
@@ -199,7 +200,7 @@ Authorization: Bearer <token>
 
 #### Get Product History
 ```bash
-GET /api/v1/products/{id}/history?start=2024-01-01T00:00:00Z&end=2024-12-31T23:59:59Z
+GET /api/v1/products/{id}/history?start=2025-01-01T00:00:00Z&end=2025-12-31T23:59:59Z
 ```
 
 #### Search Products
@@ -477,9 +478,11 @@ docker-compose build --no-cache
 
 ### Getting Help
 
-- Check the [API Documentation](docs/)
-- Review [WebSocket Documentation](docs/WEBSOCKET.md)
-- Check [Database Documentation](docs/DATABASE.md)
+- Check the [API Documentation](docs/) for Swagger/OpenAPI specs
+- Review [WebSocket Documentation](documentation/WEBSOCKET.md)
+- Check [Database Documentation](documentation/DATABASE.md)
+- See [Seeder Documentation](documentation/SEEDERS.md)
+- Review [Challenge Requirements](documentation/CHALLENGE-BACKEND.md)
 - Open an issue for bugs or feature requests
 
 ## 📈 Roadmap
