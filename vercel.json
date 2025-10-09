@@ -19,5 +19,8 @@
         "OPTIONS"
       ]
     }
-  ]
+  ],
+  "env": {
+    "GO111MODULE": "on"
+  }
 }
