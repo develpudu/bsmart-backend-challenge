@@ -64,10 +64,7 @@ func New(cfg *config.Config) (*Server, error) {
 	services := service.NewServices(repos, cfg, eventEmitter)
 
 	// Initialize handlers
-	handlers := handler.NewHandlers(services, hub)
-	
-	// Add admin handler separately
-	handlers.Admin = handler.NewAdminHandler(db.GetDB())
+	handlers := handler.NewHandlers(services, hub, db.GetDB())
 
 	// Create router
 	router := gin.New()
