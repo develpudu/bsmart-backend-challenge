@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"strings"
 
-	"bsmart-backend-challenge/internal/domain/dto"
-	appErrors "bsmart-backend-challenge/pkg/errors"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	appErrors "github.com/develpudu/bsmart-backend-challenge/pkg/errors"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"

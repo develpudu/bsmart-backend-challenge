@@ -13,16 +13,16 @@ import (
 	"github.com/swaggo/files"
 	"github.com/swaggo/gin-swagger"
 	
-	"bsmart-backend-challenge/internal/config"
-	"bsmart-backend-challenge/internal/database"
-	"bsmart-backend-challenge/internal/domain/models"
-	"bsmart-backend-challenge/internal/handler"
-	"bsmart-backend-challenge/internal/logger"
-	"bsmart-backend-challenge/internal/middleware"
-	"bsmart-backend-challenge/internal/repository"
-	"bsmart-backend-challenge/internal/service"
-	"bsmart-backend-challenge/internal/websocket"
-	_ "bsmart-backend-challenge/docs"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/database"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/handler"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/middleware"
+	"github.com/develpudu/bsmart-backend-challenge/internal/repository"
+	"github.com/develpudu/bsmart-backend-challenge/internal/service"
+	"github.com/develpudu/bsmart-backend-challenge/internal/websocket"
+	_ "github.com/develpudu/bsmart-backend-challenge/docs"
 )
 
 type Server struct {
@@ -64,10 +64,7 @@ func New(cfg *config.Config) (*Server, error) {
 	services := service.NewServices(repos, cfg, eventEmitter)
 
 	// Initialize handlers
-	handlers := handler.NewHandlers(services, hub)
-	
-	// Add admin handler separately
-	handlers.Admin = handler.NewAdminHandler(db.GetDB())
+	handlers := handler.NewHandlers(services, hub, db.GetDB())
 
 	// Create router
 	router := gin.New()
@@ -219,4 +216,9 @@ func (s *Server) Start() error {
 
 	logger.GetLogger().Info("Server exited")
 	return nil
+}
+
+// GetRouter returns the configured Gin router for use in serverless environments
+func (s *Server) GetRouter() *gin.Engine {
+	return s.router
 }

@@ -7,4 +7,5 @@ main
 bin/seeder
 seeder
 bin/server
+server
 !/bin/.gitkeep

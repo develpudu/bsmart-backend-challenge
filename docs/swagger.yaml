@@ -1,6 +1,6 @@
 basePath: /api/v1
 definitions:
-  bsmart-backend-challenge_internal_domain_dto.CategoryResponse:
+  dto.CategoryResponse:
     properties:
       created_at:
         type: string
@@ -13,7 +13,7 @@ definitions:
       updated_at:
         type: string
     type: object
-  bsmart-backend-challenge_internal_domain_dto.CreateCategoryRequest:
+  dto.CreateCategoryRequest:
     properties:
       description:
         type: string
@@ -24,7 +24,7 @@ definitions:
     required:
     - name
     type: object
-  bsmart-backend-challenge_internal_domain_dto.CreateProductRequest:
+  dto.CreateProductRequest:
     properties:
       category_ids:
         items:
@@ -47,7 +47,7 @@ definitions:
     - price
     - stock
     type: object
-  bsmart-backend-challenge_internal_domain_dto.ErrorResponse:
+  dto.ErrorResponse:
     properties:
       details:
         additionalProperties:
@@ -58,7 +58,7 @@ definitions:
       message:
         type: string
     type: object
-  bsmart-backend-challenge_internal_domain_dto.LoginRequest:
+  dto.LoginRequest:
     properties:
       password:
         type: string
@@ -68,20 +68,20 @@ definitions:
     - password
     - username
     type: object
-  bsmart-backend-challenge_internal_domain_dto.LoginResponse:
+  dto.LoginResponse:
     properties:
       token:
         type: string
       user:
-        $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.UserResponse'
+        $ref: '#/definitions/dto.UserResponse'
     type: object
-  bsmart-backend-challenge_internal_domain_dto.PaginatedResponse:
+  dto.PaginatedResponse:
     properties:
       data: {}
       pagination:
-        $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginationMeta'
+        $ref: '#/definitions/dto.PaginationMeta'
     type: object
-  bsmart-backend-challenge_internal_domain_dto.PaginationMeta:
+  dto.PaginationMeta:
     properties:
       page:
         type: integer
@@ -92,7 +92,7 @@ definitions:
       total_pages:
         type: integer
     type: object
-  bsmart-backend-challenge_internal_domain_dto.ProductHistoryResponse:
+  dto.ProductHistoryResponse:
     properties:
       changed_at:
         type: string
@@ -105,11 +105,11 @@ definitions:
       stock:
         type: integer
     type: object
-  bsmart-backend-challenge_internal_domain_dto.ProductResponse:
+  dto.ProductResponse:
     properties:
       categories:
         items:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CategoryResponse'
+          $ref: '#/definitions/dto.CategoryResponse'
         type: array
       created_at:
         type: string
@@ -126,7 +126,7 @@ definitions:
       updated_at:
         type: string
     type: object
-  bsmart-backend-challenge_internal_domain_dto.RegisterRequest:
+  dto.RegisterRequest:
     properties:
       email:
         maxLength: 100
@@ -136,7 +136,7 @@ definitions:
         type: string
       role:
         allOf:
-        - $ref: '#/definitions/bsmart-backend-challenge_internal_domain_models.UserRole'
+        - $ref: '#/definitions/models.UserRole'
         enum:
         - admin
         - client
@@ -149,7 +149,7 @@ definitions:
     - password
     - username
     type: object
-  bsmart-backend-challenge_internal_domain_dto.UpdateCategoryRequest:
+  dto.UpdateCategoryRequest:
     properties:
       description:
         type: string
@@ -158,7 +158,7 @@ definitions:
         minLength: 1
         type: string
     type: object
-  bsmart-backend-challenge_internal_domain_dto.UpdateProductRequest:
+  dto.UpdateProductRequest:
     properties:
       category_ids:
         items:
@@ -177,7 +177,7 @@ definitions:
         minimum: 0
         type: integer
     type: object
-  bsmart-backend-challenge_internal_domain_dto.UserResponse:
+  dto.UserResponse:
     properties:
       created_at:
         type: string
@@ -186,13 +186,21 @@ definitions:
       id:
         type: integer
       role:
-        $ref: '#/definitions/bsmart-backend-challenge_internal_domain_models.UserRole'
+        $ref: '#/definitions/models.UserRole'
       updated_at:
         type: string
       username:
         type: string
     type: object
-  bsmart-backend-challenge_internal_domain_models.UserRole:
+  handler.SearchResponse:
+    properties:
+      data: {}
+      pagination:
+        $ref: '#/definitions/dto.PaginationMeta'
+      type:
+        type: string
+    type: object
+  models.UserRole:
     enum:
     - admin
     - client
@@ -200,7 +208,7 @@ definitions:
     x-enum-varnames:
     - RoleAdmin
     - RoleClient
-  bsmart-backend-challenge_internal_websocket.HubStats:
+  websocket.HubStats:
     properties:
       active_connections:
         type: integer
@@ -213,15 +221,7 @@ definitions:
       total_connections:
         type: integer
     type: object
-  internal_handler.SearchResponse:
-    properties:
-      data: {}
-      pagination:
-        $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginationMeta'
-      type:
-        type: string
-    type: object
-host: localhost:8080
+host: bsmart-backend-challenge.vercel.app
 info:
   contact:
     email: team@bsmart.com
@@ -246,26 +246,26 @@ paths:
         name: credentials
         required: true
         schema:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.LoginRequest'
+          $ref: '#/definitions/dto.LoginRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.LoginResponse'
+            $ref: '#/definitions/dto.LoginResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Login user
       tags:
       - auth
@@ -296,15 +296,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.UserResponse'
+            $ref: '#/definitions/dto.UserResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Get user profile
@@ -325,11 +325,11 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Refresh JWT token
@@ -346,26 +346,26 @@ paths:
         name: user
         required: true
         schema:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.RegisterRequest'
+          $ref: '#/definitions/dto.RegisterRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.UserResponse'
+            $ref: '#/definitions/dto.UserResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Register a new user
       tags:
       - auth
@@ -383,7 +383,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Validate JWT token
@@ -399,12 +399,12 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CategoryResponse'
+              $ref: '#/definitions/dto.CategoryResponse'
             type: array
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Get all categories
       tags:
       - categories
@@ -418,30 +418,30 @@ paths:
         name: category
         required: true
         schema:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CreateCategoryRequest'
+          $ref: '#/definitions/dto.CreateCategoryRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CategoryResponse'
+            $ref: '#/definitions/dto.CategoryResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Create a new category
@@ -462,27 +462,27 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Delete a category
@@ -502,19 +502,19 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CategoryResponse'
+            $ref: '#/definitions/dto.CategoryResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Get a category by ID
       tags:
       - categories
@@ -533,34 +533,34 @@ paths:
         name: category
         required: true
         schema:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.UpdateCategoryRequest'
+          $ref: '#/definitions/dto.UpdateCategoryRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CategoryResponse'
+            $ref: '#/definitions/dto.CategoryResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Update a category
@@ -604,15 +604,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginatedResponse'
+            $ref: '#/definitions/dto.PaginatedResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Search categories
       tags:
       - categories
@@ -636,15 +636,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginatedResponse'
+            $ref: '#/definitions/dto.PaginatedResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Get all products
       tags:
       - products
@@ -658,30 +658,30 @@ paths:
         name: product
         required: true
         schema:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.CreateProductRequest'
+          $ref: '#/definitions/dto.CreateProductRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ProductResponse'
+            $ref: '#/definitions/dto.ProductResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Create a new product
@@ -702,23 +702,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Delete a product
@@ -738,19 +738,19 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ProductResponse'
+            $ref: '#/definitions/dto.ProductResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Get a product by ID
       tags:
       - products
@@ -769,34 +769,34 @@ paths:
         name: product
         required: true
         schema:
-          $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.UpdateProductRequest'
+          $ref: '#/definitions/dto.UpdateProductRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ProductResponse'
+            $ref: '#/definitions/dto.ProductResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Update a product
@@ -826,20 +826,20 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ProductHistoryResponse'
+              $ref: '#/definitions/dto.ProductHistoryResponse'
             type: array
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Get product history
       tags:
       - products
@@ -895,15 +895,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginatedResponse'
+            $ref: '#/definitions/dto.PaginatedResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Search products
       tags:
       - products
@@ -962,15 +962,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/internal_handler.SearchResponse'
+            $ref: '#/definitions/handler.SearchResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Unified search
       tags:
       - search
@@ -1012,15 +1012,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginatedResponse'
+            $ref: '#/definitions/dto.PaginatedResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Search categories
       tags:
       - search
@@ -1076,15 +1076,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.PaginatedResponse'
+            $ref: '#/definitions/dto.PaginatedResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_domain_dto.ErrorResponse'
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Search products
       tags:
       - search
@@ -1097,7 +1097,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/bsmart-backend-challenge_internal_websocket.HubStats'
+            $ref: '#/definitions/websocket.HubStats'
       summary: Get WebSocket statistics
       tags:
       - websocket
@@ -1113,8 +1113,8 @@ paths:
       tags:
       - websocket
 schemes:
-- http
 - https
+- http
 securityDefinitions:
   BearerAuth:
     description: 'JWT token for authentication. Format: "Bearer {token}"'

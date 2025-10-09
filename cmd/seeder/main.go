@@ -6,11 +6,11 @@ import (
 	"log"
 	"os"
 
-	"bsmart-backend-challenge/internal/config"
-	"bsmart-backend-challenge/internal/database"
-	"bsmart-backend-challenge/internal/database/seeders"
-	"bsmart-backend-challenge/internal/domain/models"
-	"bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/database"
+	"github.com/develpudu/bsmart-backend-challenge/internal/database/seeders"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 )
 
 func main() {

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"bsmart-backend-challenge/internal/config"
-	"bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -19,8 +19,18 @@ type Database struct {
 
 // New creates a new database connection
 func New(cfg *config.DatabaseConfig) (*Database, error) {
-	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=UTC",
-		cfg.Host, cfg.User, cfg.Password, cfg.DBName, cfg.Port, cfg.SSLMode)
+	var dsn string
+	
+	// Use DATABASE_URL if provided (for cloud deployments like Supabase)
+	if cfg.URL != "" {
+		dsn = cfg.URL
+		logger.Info("Using DATABASE_URL for connection")
+	} else {
+		// Use individual parameters for local development
+		dsn = fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=UTC",
+			cfg.Host, cfg.User, cfg.Password, cfg.DBName, cfg.Port, cfg.SSLMode)
+		logger.Info("Using individual database parameters for connection")
+	}
 
 	// Configure GORM logger
 	gormLogLevel := gormLogger.Silent

@@ -24,6 +24,7 @@ type DatabaseConfig struct {
 	Password string `mapstructure:"password"`
 	DBName   string `mapstructure:"dbname"`
 	SSLMode  string `mapstructure:"sslmode"`
+	URL      string `mapstructure:"url"` // For Supabase and other cloud providers
 }
 
 type JWTConfig struct {
@@ -94,6 +95,7 @@ func setDefaults() {
 	viper.SetDefault("database.password", "password")
 	viper.SetDefault("database.dbname", "bsmart_challenge")
 	viper.SetDefault("database.sslmode", "disable")
+	viper.SetDefault("database.url", "") // For cloud deployments like Supabase
 
 	// JWT defaults
 	viper.SetDefault("jwt.secret", "your-secret-key")

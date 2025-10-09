@@ -4,8 +4,8 @@ import (
 	"math/rand"
 	"time"
 
-	"bsmart-backend-challenge/internal/domain/models"
-	"bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 
 	"gorm.io/gorm"
 )

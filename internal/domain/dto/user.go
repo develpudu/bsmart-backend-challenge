@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
 )
 
 // RegisterRequest represents the request to register a new user

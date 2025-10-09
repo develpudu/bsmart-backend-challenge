@@ -2,6 +2,14 @@
 
 Una API RESTful integral con comunicación WebSocket en tiempo real para la gestión de productos y categorías, construida con Go, PostgreSQL, y siguiendo los principios de Arquitectura Limpia.
 
+## 🌐 Demo en Vivo
+
+**URL Base de la API**: https://bsmart-backend-challenge.vercel.app
+
+**Documentación**: https://bsmart-backend-challenge.vercel.app/swagger/index.html
+
+**Endpoint WebSocket**: wss://bsmart-backend-challenge.vercel.app/ws
+
 ## 🚀 Características
 
 - **Operaciones CRUD Completas** para productos y categorías

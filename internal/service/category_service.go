@@ -3,12 +3,12 @@ package service
 import (
 	"fmt"
 
-	"bsmart-backend-challenge/internal/domain/dto"
-	"bsmart-backend-challenge/internal/domain/mapper"
-	"bsmart-backend-challenge/internal/domain/models"
-	"bsmart-backend-challenge/internal/domain/validation"
-	"bsmart-backend-challenge/internal/logger"
-	"bsmart-backend-challenge/internal/repository"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/mapper"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/validation"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/repository"
 )
 
 // categoryService implements CategoryService interface
