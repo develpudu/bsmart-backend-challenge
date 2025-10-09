@@ -3,8 +3,8 @@ package database
 import (
 	"fmt"
 
-	"github.com/develpudu/bsmart-backend-challenge/internal/config"
-	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/logger"
 )
 
 // Initialize sets up the database connection and runs migrations

@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/develpudu/bsmart-backend-challenge/internal/config"
-	"github.com/develpudu/bsmart-backend-challenge/internal/repository"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/repository"
 )
 
 // Services holds all service instances

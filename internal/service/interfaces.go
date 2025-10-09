@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
 )
 
 // ProductService defines the interface for product business logic

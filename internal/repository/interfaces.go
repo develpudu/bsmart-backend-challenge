@@ -3,8 +3,8 @@ package repository
 import (
 	"time"
 
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
 )
 
 // ProductRepository defines the interface for product data operations

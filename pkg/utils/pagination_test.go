@@ -3,7 +3,7 @@ package utils
 import (
 	"testing"
 
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/dto"
 )
 
 func TestNormalizePaginationParams(t *testing.T) {

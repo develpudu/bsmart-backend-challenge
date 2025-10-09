@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
-	"github.com/develpudu/bsmart-backend-challenge/pkg/utils"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/develop/pkg/utils"
 
 	"gorm.io/gorm"
 )

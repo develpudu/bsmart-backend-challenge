@@ -3,8 +3,8 @@ package seeders
 import (
 	"fmt"
 
-	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
-	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/develop/internal/logger"
 
 	"gorm.io/gorm"
 )
