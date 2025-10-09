@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"bsmart-backend-challenge/internal/domain/dto"
-	"bsmart-backend-challenge/internal/domain/models"
-	"bsmart-backend-challenge/pkg/utils"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/pkg/utils"
 
 	"gorm.io/gorm"
 )

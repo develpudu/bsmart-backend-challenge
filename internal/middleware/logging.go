@@ -3,7 +3,7 @@ package middleware
 import (
 	"time"
 
-	"bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 
 	"github.com/gin-gonic/gin"
 )

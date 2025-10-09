@@ -3,7 +3,7 @@ package database
 import (
 	"testing"
 
-	"bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
 )
 
 func TestNew(t *testing.T) {

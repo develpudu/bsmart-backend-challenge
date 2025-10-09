@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	"bsmart-backend-challenge/internal/websocket"
+	"github.com/develpudu/bsmart-backend-challenge/internal/websocket"
 
 	"github.com/gin-gonic/gin"
 )

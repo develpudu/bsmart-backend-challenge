@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"bsmart-backend-challenge/internal/domain/models"
-	"bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 )
 
 // Hub maintains the set of active clients and broadcasts messages to the clients

@@ -3,7 +3,7 @@ package database
 import (
 	"fmt"
 
-	"bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 
 	"gorm.io/gorm"
 )

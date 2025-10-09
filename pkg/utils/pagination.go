@@ -3,7 +3,7 @@ package utils
 import (
 	"math"
 
-	"bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
 )
 
 // DefaultPageSize is the default page size for pagination

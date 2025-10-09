@@ -3,9 +3,9 @@ package handler
 import (
 	"net/http"
 
-	"bsmart-backend-challenge/internal/domain/dto"
-	"bsmart-backend-challenge/internal/domain/mapper"
-	"bsmart-backend-challenge/internal/service"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/mapper"
+	"github.com/develpudu/bsmart-backend-challenge/internal/service"
 
 	"github.com/gin-gonic/gin"
 )

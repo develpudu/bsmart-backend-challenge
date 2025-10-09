@@ -46,8 +46,8 @@ package main
 import (
 	"log"
 
-	"bsmart-backend-challenge/internal/config"
-	"bsmart-backend-challenge/internal/server"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/server"
 )
 
 func main() {
