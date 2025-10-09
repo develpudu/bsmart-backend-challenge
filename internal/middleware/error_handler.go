@@ -7,7 +7,7 @@ import (
 
 	"bsmart-backend-challenge/internal/domain/dto"
 	"bsmart-backend-challenge/internal/logger"
-	"bsmart-backend-challenge/pkg/errors"
+	appErrors "bsmart-backend-challenge/pkg/errors"
 
 	"github.com/gin-gonic/gin"
 )
@@ -38,7 +38,7 @@ func handleErrors(c *gin.Context) {
 	logError(c, err)
 
 	// Handle different error types
-	if appErr, ok := errors.IsAppError(err); ok {
+	if appErr, ok := appErrors.IsAppError(err); ok {
 		handleAppError(c, appErr)
 		return
 	}
@@ -54,7 +54,7 @@ func handleErrors(c *gin.Context) {
 }
 
 // handleAppError handles custom application errors
-func handleAppError(c *gin.Context, appErr *errors.AppError) {
+func handleAppError(c *gin.Context, appErr *appErrors.AppError) {
 	response := dto.ErrorResponse{
 		Error:   appErr.Code,
 		Message: appErr.Message,
@@ -114,7 +114,7 @@ func logError(c *gin.Context, err error) {
 	}
 
 	// Add error-specific fields
-	if appErr, ok := errors.IsAppError(err); ok {
+	if appErr, ok := appErrors.IsAppError(err); ok {
 		fields["error_code"] = appErr.Code
 		fields["status_code"] = appErr.Status
 		if appErr.Details != nil {
@@ -123,7 +123,7 @@ func logError(c *gin.Context, err error) {
 	}
 
 	// Log based on error severity
-	statusCode := errors.GetStatusCode(err)
+	statusCode := appErrors.GetStatusCode(err)
 	if statusCode >= 500 {
 		logger.GetLogger().WithFields(fields).Error("Server error occurred")
 	} else if statusCode >= 400 {

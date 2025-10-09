@@ -292,12 +292,7 @@ func (suite *ProductServiceTestSuite) TestUpdateProduct_Success() {
 		Stock: 10,
 	}
 
-	updatedProduct := &models.Product{
-		ID:    productID,
-		Name:  "Updated Product",
-		Price: 149.99,
-		Stock: 10,
-	}
+	// updatedProduct represents the expected result after update
 
 	suite.productRepo.On("GetByID", productID).Return(originalProduct, nil)
 	suite.productRepo.On("Update", mock.AnythingOfType("*models.Product")).Return(nil)

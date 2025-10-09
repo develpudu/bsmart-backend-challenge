@@ -10,15 +10,28 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/swaggo/files"
+	"github.com/swaggo/gin-swagger"
+	
 	"bsmart-backend-challenge/internal/config"
 	"bsmart-backend-challenge/internal/database"
+	"bsmart-backend-challenge/internal/domain/models"
+	"bsmart-backend-challenge/internal/handler"
 	"bsmart-backend-challenge/internal/logger"
+	"bsmart-backend-challenge/internal/middleware"
+	"bsmart-backend-challenge/internal/repository"
+	"bsmart-backend-challenge/internal/service"
+	"bsmart-backend-challenge/internal/websocket"
+	_ "bsmart-backend-challenge/docs"
 )
 
 type Server struct {
-	config *config.Config
-	router *gin.Engine
-	db     *database.Database
+	config   *config.Config
+	router   *gin.Engine
+	db       *database.Database
+	hub      *websocket.Hub
+	handlers *handler.Handlers
+	services *service.Services
 }
 
 func New(cfg *config.Config) (*Server, error) {
@@ -32,34 +45,97 @@ func New(cfg *config.Config) (*Server, error) {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
-	// Initialize database
-	db, err := database.Initialize(&cfg.Database)
+	// Initialize database with migrations
+	db, err := database.InitializeWithMigrations(&cfg.Database, models.GetAllModels()...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize database: %w", err)
 	}
 
+	// Create WebSocket hub
+	hub := websocket.NewHub()
+
+	// Initialize repositories
+	repos := repository.NewRepositories(db.GetDB())
+
+	// Create event emitter
+	eventEmitter := websocket.NewEventEmitter(hub)
+
+	// Initialize services
+	services := service.NewServices(repos, cfg, eventEmitter)
+
+	// Initialize handlers
+	handlers := handler.NewHandlers(services, hub)
+
 	// Create router
 	router := gin.New()
-	
-	// Add middleware
-	router.Use(gin.Logger())
-	router.Use(gin.Recovery())
 
-	return &Server{
-		config: cfg,
-		router: router,
-		db:     db,
-	}, nil
+	// Create server instance
+	server := &Server{
+		config:   cfg,
+		router:   router,
+		db:       db,
+		hub:      hub,
+		handlers: handlers,
+	}
+
+	// Store services for route setup
+	server.services = services
+
+	// Setup middleware and routes
+	server.setupMiddleware()
+	server.setupRoutes()
+
+	return server, nil
+}
+
+func (s *Server) setupMiddleware() {
+	// Recovery middleware (must be first)
+	s.router.Use(middleware.PanicRecoveryHandler())
+
+	// CORS middleware
+	s.router.Use(middleware.CORSMiddleware())
+
+	// Logging middleware
+	s.router.Use(middleware.StructuredLoggingMiddleware())
+
+	// Error handling middleware
+	s.router.Use(middleware.GlobalErrorHandler())
+
+	// Rate limiting middleware
+	s.router.Use(middleware.RateLimitMiddleware(100, time.Minute)) // 100 requests per minute
+
+	// Request size limit (10MB)
+	s.router.Use(middleware.RequestSizeLimit(10 << 20))
+
+	// 404 handler
+	s.router.NoRoute(middleware.NotFoundHandler())
+
+	// 405 handler
+	s.router.NoMethod(middleware.MethodNotAllowedHandler())
 }
 
 func (s *Server) setupRoutes() {
 	// Health check endpoint
 	s.router.GET("/health", s.healthCheck)
-	
+
+	// Swagger documentation
+	s.router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
+	// WebSocket endpoint
+	s.handlers.WebSocket.RegisterRoutes(s.router, nil)
+
 	// API v1 routes
 	v1 := s.router.Group("/api/v1")
 	{
+		// Health check
 		v1.GET("/health", s.healthCheck)
+
+		// Register all handler routes
+		s.handlers.Auth.RegisterRoutes(v1, s.services.Auth)
+		s.handlers.Product.RegisterRoutes(v1, s.services.Auth)
+		s.handlers.Category.RegisterRoutes(v1, s.services.Auth)
+		s.handlers.Search.RegisterRoutes(v1)
+		s.handlers.WebSocket.RegisterRoutes(s.router, v1)
 	}
 }
 
@@ -91,8 +167,8 @@ func (s *Server) healthCheck(c *gin.Context) {
 }
 
 func (s *Server) Start() error {
-	// Setup routes
-	s.setupRoutes()
+	// Start WebSocket hub
+	go s.hub.Run()
 
 	// Create HTTP server
 	srv := &http.Server{
@@ -103,6 +179,9 @@ func (s *Server) Start() error {
 	// Start server in a goroutine
 	go func() {
 		logger.GetLogger().Infof("Starting server on %s:%s", s.config.Server.Host, s.config.Server.Port)
+		logger.GetLogger().Infof("API Documentation available at: http://%s:%s/swagger/index.html", s.config.Server.Host, s.config.Server.Port)
+		logger.GetLogger().Infof("WebSocket endpoint available at: ws://%s:%s/ws", s.config.Server.Host, s.config.Server.Port)
+		
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			logger.GetLogger().Fatalf("Failed to start server: %v", err)
 		}

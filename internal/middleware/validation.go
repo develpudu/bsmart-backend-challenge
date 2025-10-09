@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"bsmart-backend-challenge/internal/domain/dto"
-	"bsmart-backend-challenge/pkg/errors"
+	appErrors "bsmart-backend-challenge/pkg/errors"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -61,7 +61,7 @@ func registerCustomValidators() {
 func ValidateJSON(obj interface{}) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if err := c.ShouldBindJSON(obj); err != nil {
-			c.Error(errors.NewValidationError("Invalid JSON data", map[string]string{
+			c.Error(appErrors.NewValidationError("Invalid JSON data", map[string]string{
 				"json": err.Error(),
 			}))
 			c.Abort()
@@ -71,7 +71,7 @@ func ValidateJSON(obj interface{}) gin.HandlerFunc {
 		// Perform struct validation
 		if err := validate.Struct(obj); err != nil {
 			validationErrors := formatValidationErrors(err)
-			c.Error(errors.NewValidationError("Validation failed", validationErrors))
+			c.Error(appErrors.NewValidationError("Validation failed", validationErrors))
 			c.Abort()
 			return
 		}
@@ -86,7 +86,7 @@ func ValidateJSON(obj interface{}) gin.HandlerFunc {
 func ValidateQuery(obj interface{}) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if err := c.ShouldBindQuery(obj); err != nil {
-			c.Error(errors.NewValidationError("Invalid query parameters", map[string]string{
+			c.Error(appErrors.NewValidationError("Invalid query parameters", map[string]string{
 				"query": err.Error(),
 			}))
 			c.Abort()
@@ -96,7 +96,7 @@ func ValidateQuery(obj interface{}) gin.HandlerFunc {
 		// Perform struct validation
 		if err := validate.Struct(obj); err != nil {
 			validationErrors := formatValidationErrors(err)
-			c.Error(errors.NewValidationError("Query validation failed", validationErrors))
+			c.Error(appErrors.NewValidationError("Query validation failed", validationErrors))
 			c.Abort()
 			return
 		}
@@ -120,7 +120,7 @@ func ValidateParams(paramValidators map[string]func(string) error) gin.HandlerFu
 		}
 
 		if len(errors) > 0 {
-			c.Error(errors.NewValidationError("Parameter validation failed", errors))
+			c.Error(appErrors.NewValidationError("Parameter validation failed", errors))
 			c.Abort()
 			return
 		}
@@ -193,17 +193,17 @@ func BusinessValidationMiddleware() gin.HandlerFunc {
 			
 			// Convert business logic errors to proper HTTP responses
 			if strings.Contains(lastError.Error(), "already exists") {
-				c.Error(errors.NewConflictError(lastError.Error()))
+				c.Error(appErrors.NewConflictError(lastError.Error()))
 				return
 			}
 			
 			if strings.Contains(lastError.Error(), "not found") {
-				c.Error(errors.NewNotFoundError("Resource"))
+				c.Error(appErrors.NewNotFoundError("Resource"))
 				return
 			}
 			
 			if strings.Contains(lastError.Error(), "cannot delete") {
-				c.Error(errors.NewConflictError(lastError.Error()))
+				c.Error(appErrors.NewConflictError(lastError.Error()))
 				return
 			}
 		}

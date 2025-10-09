@@ -164,15 +164,15 @@ func (suite *ProductRepositoryTestSuite) TestSearch() {
 		suite.db.Create(&products[i])
 	}
 
-	// Test search by name
+	// Test search by name (case-insensitive)
 	params := &dto.SearchParams{
-		Query: "apple",
+		Query: "phone",
 		PaginationParams: dto.PaginationParams{Page: 1, PageSize: 10},
 	}
 	result, meta, err := suite.repo.Search(params)
 
 	assert.NoError(suite.T(), err)
-	assert.Len(suite.T(), result, 2) // iPhone and iPad
+	assert.Len(suite.T(), result, 2) // iPhone and Samsung Galaxy (both have "phone" in description)
 	assert.Equal(suite.T(), int64(2), meta.Total)
 
 	// Test search by price range

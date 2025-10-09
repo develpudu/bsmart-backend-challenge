@@ -1,0 +1,500 @@
+# BSmart Backend Challenge
+
+A comprehensive RESTful API with real-time WebSocket communication for product and category management, built with Go, PostgreSQL, and following Clean Architecture principles.
+
+## 🚀 Features
+
+- **Complete CRUD Operations** for products and categories
+- **Real-time WebSocket Notifications** for all data changes
+- **JWT Authentication** with role-based access control (Admin/Client)
+- **Advanced Search & Filtering** with pagination and sorting
+- **Product History Tracking** with automatic price/stock change logging
+- **Comprehensive API Documentation** with Swagger/OpenAPI
+- **Production-ready** with Docker containerization
+- **Extensive Testing** with unit, integration, and end-to-end tests
+
+## 🏗️ Architecture
+
+The project follows **Clean Architecture** principles with clear separation of concerns:
+
+```
+├── cmd/                    # Application entry points
+│   ├── server/            # Main server application
+│   └── seeder/            # Database seeder utility
+├── internal/              # Private application code
+│   ├── config/           # Configuration management
+│   ├── database/         # Database connection and migrations
+│   ├── domain/           # Business entities and DTOs
+│   ├── handler/          # HTTP handlers (controllers)
+│   ├── middleware/       # HTTP middleware
+│   ├── repository/       # Data access layer
+│   ├── service/          # Business logic layer
+│   ├── server/           # Server setup and routing
+│   └── websocket/        # WebSocket hub and client management
+├── pkg/                  # Public/shared utilities
+└── docs/                 # Documentation
+```
+
+## 🛠️ Technology Stack
+
+- **Language**: Go 1.25.1
+- **Web Framework**: Gin (HTTP router and middleware)
+- **Database**: PostgreSQL with GORM ORM
+- **Authentication**: JWT tokens with golang-jwt/jwt/v5
+- **WebSockets**: Gorilla WebSocket for real-time communication
+- **Configuration**: Viper for environment management
+- **Logging**: Logrus with structured JSON logging
+- **Documentation**: Swagger/OpenAPI
+- **Containerization**: Docker & Docker Compose
+- **Testing**: Testify with comprehensive mocking
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Go 1.25.1 or later
+- PostgreSQL 12+ (or use Docker)
+- Git
+
+### Option 1: Docker (Recommended)
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd bsmart-backend-challenge
+   ```
+
+2. **Start with Docker Compose**
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Seed the database**
+   ```bash
+   docker-compose exec app ./seeder -all
+   ```
+
+4. **Access the API**
+   - API: http://localhost:8080
+   - Health Check: http://localhost:8080/health
+   - WebSocket: ws://localhost:8080/ws
+
+### Option 2: Local Development
+
+1. **Clone and setup**
+   ```bash
+   git clone <repository-url>
+   cd bsmart-backend-challenge
+   cp .env.example .env
+   ```
+
+2. **Install dependencies**
+   ```bash
+   go mod download
+   ```
+
+3. **Setup PostgreSQL**
+   ```bash
+   # Install PostgreSQL (macOS with Homebrew)
+   brew install postgresql
+   brew services start postgresql
+   createdb bsmart_challenge
+   ```
+
+4. **Configure environment**
+   Edit `.env` with your database credentials:
+   ```env
+   DATABASE_HOST=localhost
+   DATABASE_PORT=5432
+   DATABASE_USER=postgres
+   DATABASE_PASSWORD=your_password
+   DATABASE_DBNAME=bsmart_challenge
+   ```
+
+5. **Run the application**
+   ```bash
+   go run cmd/server/main.go
+   ```
+
+6. **Seed the database**
+   ```bash
+   go run cmd/seeder/main.go -all
+   ```
+
+## 📚 API Documentation
+
+### Authentication
+
+All write operations require authentication. Get a JWT token by logging in:
+
+```bash
+# Register a new user
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "testuser",
+    "email": "test@example.com",
+    "password": "password123",
+    "role": "client"
+  }'
+
+# Login
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "admin",
+    "password": "admin123"
+  }'
+```
+
+Use the returned token in the Authorization header:
+```bash
+Authorization: Bearer <your-jwt-token>
+```
+
+### Products API
+
+#### Get All Products
+```bash
+GET /api/v1/products?page=1&page_size=20
+```
+
+#### Get Product by ID
+```bash
+GET /api/v1/products/{id}
+```
+
+#### Create Product (Admin only)
+```bash
+POST /api/v1/products
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{
+  "name": "iPhone 15 Pro",
+  "description": "Latest Apple smartphone",
+  "price": 999.99,
+  "stock": 50,
+  "category_ids": [1, 2]
+}
+```
+
+#### Update Product (Admin only)
+```bash
+PUT /api/v1/products/{id}
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{
+  "name": "iPhone 15 Pro Max",
+  "price": 1099.99
+}
+```
+
+#### Delete Product (Admin only)
+```bash
+DELETE /api/v1/products/{id}
+Authorization: Bearer <token>
+```
+
+#### Get Product History
+```bash
+GET /api/v1/products/{id}/history?start=2024-01-01T00:00:00Z&end=2024-12-31T23:59:59Z
+```
+
+#### Search Products
+```bash
+GET /api/v1/products/search?q=iphone&min_price=500&max_price=1500&category_id=1&sort_by=price&sort_order=desc
+```
+
+### Categories API
+
+#### Get All Categories
+```bash
+GET /api/v1/categories
+```
+
+#### Create Category (Admin only)
+```bash
+POST /api/v1/categories
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{
+  "name": "Electronics",
+  "description": "Electronic devices and gadgets"
+}
+```
+
+### Search API
+
+#### Unified Search
+```bash
+GET /api/v1/search?type=product&q=smartphone&page=1&page_size=10
+GET /api/v1/search?type=category&q=electronics
+```
+
+### WebSocket API
+
+Connect to `ws://localhost:8080/ws` to receive real-time events:
+
+```javascript
+const ws = new WebSocket('ws://localhost:8080/ws');
+
+ws.onmessage = function(event) {
+    const message = JSON.parse(event.data);
+    console.log('Received:', message);
+    
+    switch(message.type) {
+        case 'product_created':
+            console.log('New product:', message.data);
+            break;
+        case 'product_updated':
+            console.log('Product updated:', message.data);
+            break;
+        // Handle other events...
+    }
+};
+```
+
+## 🧪 Testing
+
+### Run All Tests
+```bash
+go test ./...
+```
+
+### Run Tests with Coverage
+```bash
+go test -cover ./...
+```
+
+### Run Specific Test Suite
+```bash
+go test ./internal/repository/... -v
+go test ./internal/service/... -v
+go test ./internal/handler/... -v
+```
+
+### Integration Tests
+```bash
+go test ./internal/repository/... -tags=integration
+```
+
+## 🔧 Development
+
+### Available Make Commands
+```bash
+make help          # Show available commands
+make run           # Run development server
+make build         # Build the application
+make test          # Run all tests
+make test-cover    # Run tests with coverage
+make seed-all      # Seed all test data
+make clear-db      # Clear all data
+make lint          # Run linter
+make fmt           # Format code
+```
+
+### Database Seeding
+```bash
+# Seed all data
+make seed-all
+
+# Seed specific data
+make seed-users
+make seed-categories
+make seed-products
+
+# Clear database
+make clear-db
+```
+
+### Project Structure Details
+
+- **`cmd/`**: Application entry points
+- **`internal/config/`**: Configuration management with Viper
+- **`internal/database/`**: Database connection, migrations, and seeders
+- **`internal/domain/`**: Business entities, DTOs, and mappers
+- **`internal/handler/`**: HTTP handlers with comprehensive validation
+- **`internal/middleware/`**: Authentication, CORS, logging, and error handling
+- **`internal/repository/`**: Data access layer with GORM
+- **`internal/service/`**: Business logic with WebSocket event emission
+- **`internal/websocket/`**: Real-time communication hub
+- **`pkg/`**: Shared utilities and helpers
+
+## 🐳 Docker Deployment
+
+### Build and Run
+```bash
+# Build the image
+docker build -t bsmart-backend .
+
+# Run with docker-compose
+docker-compose up -d
+
+# View logs
+docker-compose logs -f app
+
+# Stop services
+docker-compose down
+```
+
+### Production Deployment
+```bash
+# Use production docker-compose
+docker-compose -f docker-compose.prod.yml up -d
+
+# Scale the application
+docker-compose up -d --scale app=3
+```
+
+## 🔒 Security Features
+
+- **JWT Authentication** with configurable expiration
+- **Role-based Authorization** (Admin/Client)
+- **Rate Limiting** on API endpoints
+- **CORS Configuration** with origin validation
+- **Input Validation** with comprehensive error handling
+- **SQL Injection Prevention** with GORM prepared statements
+- **Password Hashing** with bcrypt
+- **Security Headers** via Nginx reverse proxy
+
+## 📊 Monitoring & Observability
+
+### Health Checks
+- **Application Health**: `GET /health`
+- **Database Health**: Included in health endpoint
+- **WebSocket Stats**: `GET /api/v1/ws/stats`
+
+### Logging
+- **Structured JSON Logging** with Logrus
+- **Request/Response Logging** with correlation IDs
+- **Error Tracking** with stack traces
+- **Performance Metrics** with request duration
+
+### Metrics
+```bash
+# Get WebSocket statistics
+curl http://localhost:8080/api/v1/ws/stats
+
+# Health check with database status
+curl http://localhost:8080/health
+```
+
+## 🚀 Production Considerations
+
+### Environment Variables
+```env
+# Server
+SERVER_HOST=0.0.0.0
+SERVER_PORT=8080
+
+# Database
+DATABASE_HOST=your-db-host
+DATABASE_PORT=5432
+DATABASE_USER=your-db-user
+DATABASE_PASSWORD=your-secure-password
+DATABASE_DBNAME=bsmart_challenge
+DATABASE_SSLMODE=require
+
+# JWT
+JWT_SECRET=your-super-secure-jwt-secret-key
+JWT_EXPIRATION=24h
+
+# Logging
+LOGGER_LEVEL=info
+LOGGER_FORMAT=json
+```
+
+### Performance Optimization
+- **Connection Pooling**: Configured for optimal database performance
+- **Indexes**: Automatic creation of performance indexes
+- **Caching**: Redis integration ready for future caching needs
+- **Rate Limiting**: Configurable rate limits per endpoint
+
+### Scaling
+- **Horizontal Scaling**: Stateless design allows multiple instances
+- **Load Balancing**: Nginx configuration included
+- **Database Scaling**: Read replicas support ready
+- **WebSocket Scaling**: Hub design supports clustering
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Development Guidelines
+- Follow Go best practices and conventions
+- Write comprehensive tests for new features
+- Update documentation for API changes
+- Use conventional commit messages
+- Ensure all tests pass before submitting
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Troubleshooting
+
+### Common Issues
+
+**Database Connection Failed**
+```bash
+# Check PostgreSQL is running
+brew services list | grep postgresql
+
+# Check connection
+psql -h localhost -U postgres -d bsmart_challenge
+```
+
+**Port Already in Use**
+```bash
+# Find process using port 8080
+lsof -i :8080
+
+# Kill the process
+kill -9 <PID>
+```
+
+**WebSocket Connection Issues**
+- Ensure no firewall blocking WebSocket connections
+- Check browser console for connection errors
+- Verify WebSocket URL format
+
+**Docker Issues**
+```bash
+# Clean up Docker resources
+docker-compose down -v
+docker system prune -f
+
+# Rebuild containers
+docker-compose build --no-cache
+```
+
+### Getting Help
+
+- Check the [API Documentation](docs/)
+- Review [WebSocket Documentation](docs/WEBSOCKET.md)
+- Check [Database Documentation](docs/DATABASE.md)
+- Open an issue for bugs or feature requests
+
+## 📈 Roadmap
+
+- [ ] GraphQL API support
+- [ ] Redis caching layer
+- [ ] Elasticsearch integration for advanced search
+- [ ] Prometheus metrics
+- [ ] Kubernetes deployment manifests
+- [ ] API versioning
+- [ ] File upload support for product images
+- [ ] Email notifications
+- [ ] Audit logging
+- [ ] Multi-tenant support
+
+---
+
+**Built with ❤️ using Go and Clean Architecture principles**
