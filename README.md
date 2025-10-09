@@ -2,6 +2,14 @@
 
 A comprehensive RESTful API with real-time WebSocket communication for product and category management, built with Go, PostgreSQL, and following Clean Architecture principles.
 
+## 🌐 Live Demo
+
+**API Base URL**: https://bsmart-backend-challenge.vercel.app
+
+**Documentation**: https://bsmart-backend-challenge.vercel.app/swagger/index.html
+
+**WebSocket Endpoint**: wss://bsmart-backend-challenge.vercel.app/ws
+
 ## 🚀 Features
 
 - **Complete CRUD Operations** for products and categories

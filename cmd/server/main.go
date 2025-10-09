@@ -7,9 +7,9 @@
 //	Title: BSmart Backend Challenge API
 //	Description: RESTful API for product and category management with real-time WebSocket notifications
 //	Version: 1.0.0
-//	Host: localhost:8080
+//	Host: bsmart-backend-challenge.vercel.app
 //	BasePath: /api/v1
-//	Schemes: http, https
+//	Schemes: https, http
 //
 //	Contact:
 //	Name: BSmart Team
@@ -34,9 +34,9 @@
 // @contact.email team@bsmart.com
 // @license.name MIT
 // @license.url http://opensource.org/licenses/MIT
-// @host localhost:8080
+// @host bsmart-backend-challenge.vercel.app
 // @BasePath /api/v1
-// @schemes http https
+// @schemes https http
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization

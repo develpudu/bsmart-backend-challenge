@@ -73,7 +73,7 @@ This guide explains how to deploy the BSmart Backend Challenge to Vercel using S
 4. **Deploy:**
    - Click "Deploy"
    - Wait for the build to complete
-   - Your API will be available at `https://your-project-name.vercel.app`
+   - Your API will be available at `https://bsmart-backend-challenge.vercel.app`
 
 ## Step 3: Initialize Database Schema
 
@@ -109,28 +109,28 @@ To populate the database with test data:
 
 1. **Health Check:**
    ```bash
-   curl https://your-project-name.vercel.app/health
+   curl https://bsmart-backend-challenge.vercel.app/health
    ```
 
 2. **API Endpoints:**
    ```bash
    # Register a user
-   curl -X POST https://your-project-name.vercel.app/api/v1/auth/register \
+   curl -X POST https://bsmart-backend-challenge.vercel.app/api/v1/auth/register \
      -H "Content-Type: application/json" \
      -d '{"username":"testuser","email":"test@example.com","password":"password123","role":"client"}'
 
    # Login
-   curl -X POST https://your-project-name.vercel.app/api/v1/auth/login \
+   curl -X POST https://bsmart-backend-challenge.vercel.app/api/v1/auth/login \
      -H "Content-Type: application/json" \
      -d '{"username":"testuser","password":"password123"}'
 
    # Get products
-   curl https://your-project-name.vercel.app/api/v1/products
+   curl https://bsmart-backend-challenge.vercel.app/api/v1/products
    ```
 
 3. **WebSocket Connection:**
    ```javascript
-   const ws = new WebSocket('wss://your-project-name.vercel.app/ws');
+   const ws = new WebSocket('wss://bsmart-backend-challenge.vercel.app/ws');
    ws.onopen = () => console.log('Connected to WebSocket');
    ws.onmessage = (event) => console.log('Received:', JSON.parse(event.data));
    ```
