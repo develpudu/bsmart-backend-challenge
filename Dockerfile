@@ -41,8 +41,8 @@ WORKDIR /app
 COPY --from=builder /app/main .
 COPY --from=builder /app/seeder .
 
-# Copy configuration files
-COPY --from=builder /app/.env.example .env.example
+# Note: Environment variables are provided by docker-compose.yml or at runtime
+# No .env file is copied for security reasons
 
 # Create necessary directories
 RUN mkdir -p logs && \
