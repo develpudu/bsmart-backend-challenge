@@ -13,7 +13,7 @@ NC='\033[0m' # No Color
 
 # Configuration
 VERCEL_URL=""
-ADMIN_SECRET=""
+ADMIN_SECRET="dev-admin-secret-123"
 
 # Function to print colored output
 print_status() {
