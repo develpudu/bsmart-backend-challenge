@@ -2,14 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "cmd/server/main.go",
+      "src": "api/index.go",
       "use": "@vercel/go@3.1.0"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "/cmd/server/main.go",
+      "dest": "/api/index.go",
       "methods": [
         "GET",
         "POST",
