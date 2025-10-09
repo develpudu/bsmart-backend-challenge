@@ -217,3 +217,8 @@ func (s *Server) Start() error {
 	logger.GetLogger().Info("Server exited")
 	return nil
 }
+
+// GetRouter returns the configured Gin router for use in serverless environments
+func (s *Server) GetRouter() *gin.Engine {
+	return s.router
+}

@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/index.go": {
+      "runtime": "@vercel/go"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api"
+    }
+  ]
+}
