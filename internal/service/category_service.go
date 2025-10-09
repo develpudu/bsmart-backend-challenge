@@ -14,12 +14,21 @@ import (
 // categoryService implements CategoryService interface
 type categoryService struct {
 	categoryRepo repository.CategoryRepository
+	eventEmitter CategoryEventEmitter
+}
+
+// CategoryEventEmitter interface for WebSocket events
+type CategoryEventEmitter interface {
+	EmitCategoryCreated(category *models.Category, user *models.User)
+	EmitCategoryUpdated(category *models.Category, user *models.User)
+	EmitCategoryDeleted(categoryID uint, categoryName string, user *models.User)
 }
 
 // NewCategoryService creates a new category service
-func NewCategoryService(categoryRepo repository.CategoryRepository) CategoryService {
+func NewCategoryService(categoryRepo repository.CategoryRepository, eventEmitter CategoryEventEmitter) CategoryService {
 	return &categoryService{
 		categoryRepo: categoryRepo,
+		eventEmitter: eventEmitter,
 	}
 }
 
@@ -36,6 +45,11 @@ func (s *categoryService) CreateCategory(req *dto.CreateCategoryRequest) (*model
 	// Create the category
 	if err := s.categoryRepo.Create(category); err != nil {
 		return nil, fmt.Errorf("failed to create category: %w", err)
+	}
+
+	// Emit WebSocket event
+	if s.eventEmitter != nil {
+		s.eventEmitter.EmitCategoryCreated(category, nil) // TODO: Pass user context
 	}
 
 	logger.Infof("Category created: %s (ID: %d)", category.Name, category.ID)
@@ -91,6 +105,11 @@ func (s *categoryService) UpdateCategory(id uint, req *dto.UpdateCategoryRequest
 		return nil, fmt.Errorf("failed to update category: %w", err)
 	}
 
+	// Emit WebSocket event
+	if s.eventEmitter != nil {
+		s.eventEmitter.EmitCategoryUpdated(category, nil) // TODO: Pass user context
+	}
+
 	logger.Infof("Category updated: %s (ID: %d)", category.Name, category.ID)
 	return category, nil
 }
@@ -120,6 +139,11 @@ func (s *categoryService) DeleteCategory(id uint) error {
 	// Delete the category
 	if err := s.categoryRepo.Delete(id); err != nil {
 		return fmt.Errorf("failed to delete category: %w", err)
+	}
+
+	// Emit WebSocket event
+	if s.eventEmitter != nil {
+		s.eventEmitter.EmitCategoryDeleted(category.ID, category.Name, nil) // TODO: Pass user context
 	}
 
 	logger.Infof("Category deleted: %s (ID: %d)", category.Name, category.ID)

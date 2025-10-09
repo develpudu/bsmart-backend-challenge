@@ -17,6 +17,14 @@ type productService struct {
 	productRepo        repository.ProductRepository
 	categoryRepo       repository.CategoryRepository
 	productHistoryRepo repository.ProductHistoryRepository
+	eventEmitter       EventEmitter
+}
+
+// EventEmitter interface for WebSocket events
+type EventEmitter interface {
+	EmitProductCreated(product *models.Product, user *models.User)
+	EmitProductUpdated(product *models.Product, user *models.User)
+	EmitProductDeleted(productID uint, productName string, user *models.User)
 }
 
 // NewProductService creates a new product service
@@ -24,11 +32,13 @@ func NewProductService(
 	productRepo repository.ProductRepository,
 	categoryRepo repository.CategoryRepository,
 	productHistoryRepo repository.ProductHistoryRepository,
+	eventEmitter EventEmitter,
 ) ProductService {
 	return &productService{
 		productRepo:        productRepo,
 		categoryRepo:       categoryRepo,
 		productHistoryRepo: productHistoryRepo,
+		eventEmitter:       eventEmitter,
 	}
 }
 
@@ -59,6 +69,11 @@ func (s *productService) CreateProduct(req *dto.CreateProductRequest) (*models.P
 	// Create the product
 	if err := s.productRepo.Create(product); err != nil {
 		return nil, fmt.Errorf("failed to create product: %w", err)
+	}
+
+	// Emit WebSocket event
+	if s.eventEmitter != nil {
+		s.eventEmitter.EmitProductCreated(product, nil) // TODO: Pass user context
 	}
 
 	logger.Infof("Product created: %s (ID: %d)", product.Name, product.ID)
@@ -152,6 +167,11 @@ func (s *productService) UpdateProduct(id uint, req *dto.UpdateProductRequest) (
 		}
 	}
 
+	// Emit WebSocket event
+	if s.eventEmitter != nil {
+		s.eventEmitter.EmitProductUpdated(product, nil) // TODO: Pass user context
+	}
+
 	logger.Infof("Product updated: %s (ID: %d)", product.Name, product.ID)
 	return product, nil
 }
@@ -171,6 +191,11 @@ func (s *productService) DeleteProduct(id uint) error {
 	// Delete the product
 	if err := s.productRepo.Delete(id); err != nil {
 		return fmt.Errorf("failed to delete product: %w", err)
+	}
+
+	// Emit WebSocket event
+	if s.eventEmitter != nil {
+		s.eventEmitter.EmitProductDeleted(product.ID, product.Name, nil) // TODO: Pass user context
 	}
 
 	logger.Infof("Product deleted: %s (ID: %d)", product.Name, product.ID)
