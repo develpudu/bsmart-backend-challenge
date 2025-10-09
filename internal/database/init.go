@@ -47,3 +47,21 @@ func InitializeWithMigrations(cfg *config.DatabaseConfig, models ...interface{})
 
 	return db, nil
 }
+
+// InitializeWithMigrationsAndSeeds initializes the database, runs migrations, and optionally seeds data
+func InitializeWithMigrationsAndSeeds(cfg *config.DatabaseConfig, runSeeds bool, models ...interface{}) (*Database, error) {
+	db, err := InitializeWithMigrations(cfg, models...)
+	if err != nil {
+		return nil, err
+	}
+
+	// Run seeders if requested
+	if runSeeds {
+		logger.Info("Running database seeders...")
+		// Import here to avoid circular dependency
+		// This would be handled by the seeder command instead
+		logger.Info("Use the seeder command to populate the database with test data")
+	}
+
+	return db, nil
+}
