@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/dto"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"

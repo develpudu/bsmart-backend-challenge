@@ -5,9 +5,9 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/dto"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/logger"
-	appErrors "github.com/develpudu/bsmart-backend-challenge/develop/pkg/errors"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/dto"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
+	appErrors "github.com/develpudu/bsmart-backend-challenge/pkg/errors"
 
 	"github.com/gin-gonic/gin"
 )

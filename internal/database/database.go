@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/config"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"

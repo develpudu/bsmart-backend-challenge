@@ -13,16 +13,16 @@ import (
 	"github.com/swaggo/files"
 	"github.com/swaggo/gin-swagger"
 	
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/config"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/database"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/handler"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/logger"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/middleware"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/repository"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/service"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/websocket"
-	_ "github.com/develpudu/bsmart-backend-challenge/develop/docs"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/database"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/handler"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/middleware"
+	"github.com/develpudu/bsmart-backend-challenge/internal/repository"
+	"github.com/develpudu/bsmart-backend-challenge/internal/service"
+	"github.com/develpudu/bsmart-backend-challenge/internal/websocket"
+	_ "github.com/develpudu/bsmart-backend-challenge/docs"
 )
 
 type Server struct {

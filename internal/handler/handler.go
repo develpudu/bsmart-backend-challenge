@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/service"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/websocket"
+	"github.com/develpudu/bsmart-backend-challenge/internal/service"
+	"github.com/develpudu/bsmart-backend-challenge/internal/websocket"
 	"gorm.io/gorm"
 )
 

@@ -3,7 +3,7 @@ package repository
 import (
 	"fmt"
 
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/domain/models"
+	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
 
 	"gorm.io/gorm"
 )

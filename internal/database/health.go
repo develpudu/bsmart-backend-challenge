@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/logger"
+	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 )
 
 // HealthStatus represents the health status of the database

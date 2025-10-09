@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/config"
-	"github.com/develpudu/bsmart-backend-challenge/develop/internal/server"
+	"github.com/develpudu/bsmart-backend-challenge/internal/config"
+	"github.com/develpudu/bsmart-backend-challenge/internal/server"
 )
 
 var (
