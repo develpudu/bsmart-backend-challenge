@@ -4,6 +4,68 @@
 
 The application uses PostgreSQL as the primary database with GORM as the ORM. The database layer includes connection pooling, health checks, automatic migrations, and custom indexing for optimal performance.
 
+## Database Schema
+
+The database follows a normalized design with proper relationships and constraints:
+
+```mermaid
+erDiagram
+    USERS {
+        uint id PK
+        string username UK
+        string email UK
+        string password_hash
+        string role
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    CATEGORIES {
+        uint id PK
+        string name UK
+        string description
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    PRODUCTS {
+        uint id PK
+        string name
+        string description
+        decimal price
+        int stock
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    PRODUCT_CATEGORIES {
+        uint product_id FK
+        uint category_id FK
+    }
+    
+    PRODUCT_HISTORIES {
+        uint id PK
+        uint product_id FK
+        decimal price
+        int stock
+        timestamp changed_at
+    }
+
+    USERS ||--o{ PRODUCTS : "creates/updates"
+    USERS ||--o{ CATEGORIES : "creates/updates"
+    PRODUCTS ||--o{ PRODUCT_HISTORIES : "has history"
+    PRODUCTS }o--o{ CATEGORIES : "belongs to"
+    PRODUCT_CATEGORIES }o--|| PRODUCTS : "product_id"
+    PRODUCT_CATEGORIES }o--|| CATEGORIES : "category_id"
+```
+
+### Key Relationships
+- **Users**: Manage products and categories (tracked via audit fields)
+- **Products ↔ Categories**: Many-to-many relationship via junction table
+- **Products → Product History**: One-to-many for price/stock tracking
+- **Unique Constraints**: Username, email, category names
+- **Indexes**: Optimized for search, filtering, and joins
+
 ## Configuration
 
 Database configuration is managed through environment variables:

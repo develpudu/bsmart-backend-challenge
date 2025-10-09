@@ -1,6 +1,6 @@
 # BSmart Backend Challenge - Makefile
 
-.PHONY: help build run test clean seed-all seed-users seed-categories seed-products clear-db
+.PHONY: help build run test clean seed-all seed-users seed-categories seed-products clear-db test-api swagger docs
 
 # Default target
 help:
@@ -11,6 +11,7 @@ help:
 	@echo "  make build        - Build the application binary"
 	@echo "  make test         - Run all tests"
 	@echo "  make test-cover   - Run tests with coverage"
+	@echo "  make test-api     - Run comprehensive API tests"
 	@echo ""
 	@echo "Database:"
 	@echo "  make seed-all     - Seed all test data"
@@ -18,6 +19,10 @@ help:
 	@echo "  make seed-categories - Seed categories only"
 	@echo "  make seed-products - Seed products only"
 	@echo "  make clear-db     - Clear all data from database"
+	@echo ""
+	@echo "Documentation:"
+	@echo "  make swagger      - Generate Swagger documentation"
+	@echo "  make docs         - Open API documentation in browser"
 	@echo ""
 	@echo "Utilities:"
 	@echo "  make clean        - Clean build artifacts"
@@ -38,6 +43,22 @@ test:
 test-cover:
 	go test -cover ./...
 
+test-api:
+	@echo "Running comprehensive API tests..."
+	@./scripts/test-api.sh
+
+test-api-health:
+	@./scripts/test-api.sh health
+
+test-api-auth:
+	@./scripts/test-api.sh auth
+
+test-api-products:
+	@./scripts/test-api.sh products
+
+test-api-categories:
+	@./scripts/test-api.sh categories
+
 # Database commands
 seed-all:
 	go run cmd/seeder/main.go -all
@@ -53,6 +74,17 @@ seed-products:
 
 clear-db:
 	go run cmd/seeder/main.go -clear
+
+# Documentation commands
+swagger:
+	@echo "Generating Swagger documentation..."
+	@swag init -g cmd/server/main.go -o docs --parseDependency --parseInternal
+	@echo "✅ Swagger documentation generated at docs/"
+
+docs:
+	@echo "Opening API documentation..."
+	@echo "Swagger UI: http://localhost:8080/swagger/index.html"
+	@open http://localhost:8080/swagger/index.html 2>/dev/null || echo "Please open http://localhost:8080/swagger/index.html in your browser"
 
 # Utility commands
 clean:

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # PostgreSQL Database
   postgres:
@@ -44,8 +42,11 @@ services:
       DATABASE_SSLMODE: disable
       
       # JWT Configuration
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      JWT_SECRET: DLuduc+0aZ2rZ9eDdkQC5O3Mjnto9saEKmHKP+R/Cf4=
       JWT_EXPIRATION: 24h
+
+      # Admin Secret (for deployment endpoints)
+      ADMIN_SECRET: dev-admin-secret-123
       
       # Logger Configuration
       LOGGER_LEVEL: info

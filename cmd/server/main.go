@@ -1,3 +1,46 @@
+// BSmart Backend Challenge API
+//
+// This is the API documentation for the BSmart Backend Challenge.
+// It provides a comprehensive RESTful API for managing products and categories
+// with real-time WebSocket notifications.
+//
+//	Title: BSmart Backend Challenge API
+//	Description: RESTful API for product and category management with real-time WebSocket notifications
+//	Version: 1.0.0
+//	Host: localhost:8080
+//	BasePath: /api/v1
+//	Schemes: http, https
+//
+//	Contact:
+//	Name: BSmart Team
+//	Email: team@bsmart.com
+//
+//	License:
+//	Name: MIT
+//	URL: http://opensource.org/licenses/MIT
+//
+//	SecurityDefinitions:
+//	BearerAuth:
+//	  type: apiKey
+//	  name: Authorization
+//	  in: header
+//	  description: JWT token for authentication. Format: "Bearer {token}"
+//
+// @title BSmart Backend Challenge API
+// @version 1.0.0
+// @description RESTful API for product and category management with real-time WebSocket notifications
+// @termsOfService http://swagger.io/terms/
+// @contact.name BSmart Team
+// @contact.email team@bsmart.com
+// @license.name MIT
+// @license.url http://opensource.org/licenses/MIT
+// @host localhost:8080
+// @BasePath /api/v1
+// @schemes http https
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description JWT token for authentication. Format: "Bearer {token}"
 package main
 
 import (

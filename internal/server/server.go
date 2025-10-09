@@ -64,7 +64,10 @@ func New(cfg *config.Config) (*Server, error) {
 	services := service.NewServices(repos, cfg, eventEmitter)
 
 	// Initialize handlers
-	handlers := handler.NewHandlers(services, hub, db.GetDB())
+	handlers := handler.NewHandlers(services, hub)
+	
+	// Add admin handler separately
+	handlers.Admin = handler.NewAdminHandler(db.GetDB())
 
 	// Create router
 	router := gin.New()
@@ -121,7 +124,7 @@ func (s *Server) setupRoutes() {
 	// Swagger documentation
 	s.router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
-	// WebSocket endpoint
+	// WebSocket endpoint (register first with nil apiRouter)
 	s.handlers.WebSocket.RegisterRoutes(s.router, nil)
 
 	// API v1 routes
