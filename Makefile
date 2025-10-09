@@ -1,6 +1,6 @@
 # BSmart Backend Challenge - Makefile
 
-.PHONY: help build run test clean seed-all seed-users seed-categories seed-products clear-db
+.PHONY: help build run test clean seed-all seed-users seed-categories seed-products clear-db test-api swagger docs
 
 # Default target
 help:

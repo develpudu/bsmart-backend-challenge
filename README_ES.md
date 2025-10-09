@@ -534,9 +534,9 @@ docker-compose build --no-cache
 ### Obtener Ayuda
 
 - Verificar la [Documentación de API](docs/) para especificaciones Swagger/OpenAPI
-- Revisar [Documentación WebSocket](documentation/WEBSOCKET.md)
-- Verificar [Documentación de Base de Datos](documentation/DATABASE.md)
-- Ver [Documentación de Seeders](documentation/SEEDERS.md)
+- Revisar [Documentación WebSocket](documentation/WEBSOCKET_ES.md)
+- Verificar [Documentación de Base de Datos](documentation/DATABASE_ES.md)
+- Ver [Documentación de Seeders](documentation/SEEDERS_ES.md)
 - Revisar [Requerimientos del Challenge](documentation/CHALLENGE-BACKEND.md)
 - Abrir un issue para bugs o solicitudes de características
 
