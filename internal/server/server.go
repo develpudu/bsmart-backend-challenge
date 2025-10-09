@@ -11,15 +11,17 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"bsmart-backend-challenge/internal/config"
+	"bsmart-backend-challenge/internal/database"
 	"bsmart-backend-challenge/internal/logger"
 )
 
 type Server struct {
 	config *config.Config
 	router *gin.Engine
+	db     *database.Database
 }
 
-func New(cfg *config.Config) *Server {
+func New(cfg *config.Config) (*Server, error) {
 	// Initialize logger
 	logger.Init(&cfg.Logger)
 
@@ -28,6 +30,12 @@ func New(cfg *config.Config) *Server {
 		gin.SetMode(gin.DebugMode)
 	} else {
 		gin.SetMode(gin.ReleaseMode)
+	}
+
+	// Initialize database
+	db, err := database.Initialize(&cfg.Database)
+	if err != nil {
+		return nil, fmt.Errorf("failed to initialize database: %w", err)
 	}
 
 	// Create router
@@ -40,7 +48,8 @@ func New(cfg *config.Config) *Server {
 	return &Server{
 		config: cfg,
 		router: router,
-	}
+		db:     db,
+	}, nil
 }
 
 func (s *Server) setupRoutes() {
@@ -55,11 +64,30 @@ func (s *Server) setupRoutes() {
 }
 
 func (s *Server) healthCheck(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"status":    "ok",
+	// Check database health
+	dbHealth := s.db.CheckHealth()
+	
+	// Determine overall status
+	status := "ok"
+	httpStatus := http.StatusOK
+	if dbHealth.Status != "healthy" {
+		status = "degraded"
+		httpStatus = http.StatusServiceUnavailable
+	}
+
+	response := gin.H{
+		"status":    status,
 		"timestamp": time.Now().UTC(),
 		"service":   "bsmart-backend-challenge",
-	})
+		"database":  dbHealth,
+	}
+
+	// Include connection stats if database is healthy
+	if dbHealth.Status == "healthy" {
+		response["database_stats"] = s.db.GetConnectionStats()
+	}
+
+	c.JSON(httpStatus, response)
 }
 
 func (s *Server) Start() error {
@@ -93,6 +121,11 @@ func (s *Server) Start() error {
 
 	if err := srv.Shutdown(ctx); err != nil {
 		logger.GetLogger().Fatalf("Server forced to shutdown: %v", err)
+	}
+
+	// Close database connection
+	if err := s.db.Close(); err != nil {
+		logger.GetLogger().Errorf("Failed to close database connection: %v", err)
 	}
 
 	logger.GetLogger().Info("Server exited")
