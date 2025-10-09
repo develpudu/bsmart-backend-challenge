@@ -25,7 +25,7 @@ func NewWebSocketHandler(hub *websocket.Hub) *WebSocketHandler {
 // @Description Upgrade HTTP connection to WebSocket for real-time communication
 // @Tags websocket
 // @Success 101 "Switching Protocols"
-// @Failure 400 {object} dto.ErrorResponse
+// @Failure 400 "Bad Request"
 // @Router /ws [get]
 func (h *WebSocketHandler) HandleWebSocket(c *gin.Context) {
 	websocket.ServeWS(h.hub, c.Writer, c.Request)

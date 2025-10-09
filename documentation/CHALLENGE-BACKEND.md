@@ -72,11 +72,8 @@ Crear una API RESTful y un sistema de comunicación en tiempo real utilizando We
 	- .env.example con configuración necesaria
 
 - Documentación adicional:
-
 	- Diagramas de base de datos
-
 	- Decisiones de diseño
-
 	- Instrucciones de deployment
 
 - (Opcional) Deploy de demostración
