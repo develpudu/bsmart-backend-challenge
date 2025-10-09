@@ -12,6 +12,7 @@ type Handlers struct {
 	Search    *SearchHandler
 	Auth      *AuthHandler
 	WebSocket *WebSocketHandler
+	Admin     *AdminHandler
 }
 
 // NewHandlers creates all handler instances

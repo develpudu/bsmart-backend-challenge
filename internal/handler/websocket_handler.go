@@ -45,12 +45,16 @@ func (h *WebSocketHandler) GetStats(c *gin.Context) {
 
 // RegisterWebSocketRoutes registers WebSocket routes
 func (h *WebSocketHandler) RegisterRoutes(router *gin.Engine, apiRouter *gin.RouterGroup) {
-	// WebSocket upgrade endpoint
-	router.GET("/ws", h.HandleWebSocket)
+	// Only register WebSocket upgrade endpoint if apiRouter is nil (first call)
+	if apiRouter == nil {
+		router.GET("/ws", h.HandleWebSocket)
+	}
 	
-	// WebSocket stats endpoint
-	ws := apiRouter.Group("/ws")
-	{
-		ws.GET("/stats", h.GetStats)
+	// WebSocket stats endpoint (only if apiRouter is provided)
+	if apiRouter != nil {
+		ws := apiRouter.Group("/ws")
+		{
+			ws.GET("/stats", h.GetStats)
+		}
 	}
 }

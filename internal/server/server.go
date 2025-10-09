@@ -65,6 +65,9 @@ func New(cfg *config.Config) (*Server, error) {
 
 	// Initialize handlers
 	handlers := handler.NewHandlers(services, hub)
+	
+	// Add admin handler separately
+	handlers.Admin = handler.NewAdminHandler(db.GetDB())
 
 	// Create router
 	router := gin.New()
@@ -121,7 +124,7 @@ func (s *Server) setupRoutes() {
 	// Swagger documentation
 	s.router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
-	// WebSocket endpoint
+	// WebSocket endpoint (register first with nil apiRouter)
 	s.handlers.WebSocket.RegisterRoutes(s.router, nil)
 
 	// API v1 routes
@@ -136,6 +139,13 @@ func (s *Server) setupRoutes() {
 		s.handlers.Category.RegisterRoutes(v1, s.services.Auth)
 		s.handlers.Search.RegisterRoutes(v1)
 		s.handlers.WebSocket.RegisterRoutes(s.router, v1)
+
+		// Admin routes (for deployment only - should be removed after initial setup)
+		admin := v1.Group("/admin")
+		{
+			admin.POST("/migrate", s.handlers.Admin.MigrateDatabase)
+			admin.POST("/seed", s.handlers.Admin.SeedDatabase)
+		}
 	}
 }
 

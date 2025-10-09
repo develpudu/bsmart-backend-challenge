@@ -4,8 +4,8 @@
 
 # Documentation
 README.md
-docs/
 *.md
+# Keep docs/ for Swagger API documentation
 
 # Development files
 .env
