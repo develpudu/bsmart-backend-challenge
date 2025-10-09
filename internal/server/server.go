@@ -64,7 +64,7 @@ func New(cfg *config.Config) (*Server, error) {
 	services := service.NewServices(repos, cfg, eventEmitter)
 
 	// Initialize handlers
-	handlers := handler.NewHandlers(services, hub)
+	handlers := handler.NewHandlers(services, hub, db.GetDB())
 
 	// Create router
 	router := gin.New()
@@ -136,6 +136,13 @@ func (s *Server) setupRoutes() {
 		s.handlers.Category.RegisterRoutes(v1, s.services.Auth)
 		s.handlers.Search.RegisterRoutes(v1)
 		s.handlers.WebSocket.RegisterRoutes(s.router, v1)
+
+		// Admin routes (for deployment only - should be removed after initial setup)
+		admin := v1.Group("/admin")
+		{
+			admin.POST("/migrate", s.handlers.Admin.MigrateDatabase)
+			admin.POST("/seed", s.handlers.Admin.SeedDatabase)
+		}
 	}
 }
 
