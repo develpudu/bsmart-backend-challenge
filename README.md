@@ -114,13 +114,84 @@ The project follows **Clean Architecture** principles with clear separation of c
 
 5. **Run the application**
    ```bash
+   # Using Makefile (recommended)
+   make run
+   
+   # Or directly with Go
    go run cmd/server/main.go
    ```
 
 6. **Seed the database**
    ```bash
+   # Using Makefile (recommended)
+   make seed-all
+   
+   # Or directly with Go
    go run cmd/seeder/main.go -all
    ```
+
+## 🛠️ Development Commands (Makefile)
+
+The project includes a comprehensive Makefile for easy development:
+
+```bash
+# View all available commands
+make help
+
+# Development
+make run              # Run the development server
+make build            # Build the application binary
+make test             # Run all tests
+make test-cover       # Run tests with coverage
+make test-api         # Run comprehensive API tests
+
+# Database
+make seed-all         # Seed all test data
+make seed-users       # Seed test users only
+make seed-categories  # Seed categories only
+make seed-products    # Seed products only
+make clear-db         # Clear all data from database
+
+# Documentation
+make swagger          # Generate Swagger documentation
+make docs             # Open API documentation in browser
+
+# Utilities
+make clean            # Clean build artifacts
+make fmt              # Format Go code
+make lint             # Run linter (requires golangci-lint)
+make tidy             # Tidy Go modules
+```
+
+## 📖 Interactive API Documentation
+
+The project includes comprehensive **Swagger/OpenAPI documentation** with interactive testing capabilities:
+
+### Access Swagger UI
+- **URL:** http://localhost:8080/swagger/index.html
+- **Features:** Interactive API testing, request/response examples, authentication
+- **Endpoints:** 18 fully documented API endpoints
+
+### Generate Documentation
+```bash
+# Generate/update Swagger docs
+make swagger
+
+# Open documentation in browser
+make docs
+```
+
+### API Testing Script
+```bash
+# Run comprehensive API tests
+make test-api
+
+# Test specific endpoints
+./scripts/test-api.sh health      # Health check only
+./scripts/test-api.sh auth        # Authentication only
+./scripts/test-api.sh products    # Products API only
+./scripts/test-api.sh categories  # Categories API only
+```
 
 ## 📚 API Documentation
 
@@ -260,56 +331,40 @@ ws.onmessage = function(event) {
 
 ## 🧪 Testing
 
-### Run All Tests
+### Comprehensive API Testing
 ```bash
-go test ./...
+# Run complete API test suite
+make test-api
+
+# Test specific endpoints
+./scripts/test-api.sh health      # Health check
+./scripts/test-api.sh auth        # Authentication
+./scripts/test-api.sh products    # Products CRUD
+./scripts/test-api.sh categories  # Categories CRUD
+./scripts/test-api.sh search      # Search functionality
+./scripts/test-api.sh history     # Product history
+./scripts/test-api.sh admin       # Admin endpoints
+./scripts/test-api.sh websocket   # WebSocket connection
 ```
 
-### Run Tests with Coverage
+### Unit and Integration Tests
 ```bash
-go test -cover ./...
-```
+# Run all Go tests
+make test
 
-### Run Specific Test Suite
-```bash
+# Run tests with coverage
+make test-cover
+
+# Run specific test suites
 go test ./internal/repository/... -v
 go test ./internal/service/... -v
 go test ./internal/handler/... -v
-```
 
-### Integration Tests
-```bash
+# Integration tests
 go test ./internal/repository/... -tags=integration
 ```
 
-## 🔧 Development
 
-### Available Make Commands
-```bash
-make help          # Show available commands
-make run           # Run development server
-make build         # Build the application
-make test          # Run all tests
-make test-cover    # Run tests with coverage
-make seed-all      # Seed all test data
-make clear-db      # Clear all data
-make lint          # Run linter
-make fmt           # Format code
-```
-
-### Database Seeding
-```bash
-# Seed all data
-make seed-all
-
-# Seed specific data
-make seed-users
-make seed-categories
-make seed-products
-
-# Clear database
-make clear-db
-```
 
 ### Project Structure Details
 

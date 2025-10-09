@@ -114,13 +114,84 @@ El proyecto sigue los principios de **Arquitectura Limpia** con clara separació
 
 5. **Ejecutar la aplicación**
    ```bash
+   # Usando Makefile (recomendado)
+   make run
+   
+   # O directamente con Go
    go run cmd/server/main.go
    ```
 
 6. **Sembrar la base de datos**
    ```bash
+   # Usando Makefile (recomendado)
+   make seed-all
+   
+   # O directamente con Go
    go run cmd/seeder/main.go -all
    ```
+
+## 🛠️ Comandos de Desarrollo (Makefile)
+
+El proyecto incluye un Makefile completo para facilitar el desarrollo:
+
+```bash
+# Ver todos los comandos disponibles
+make help
+
+# Desarrollo
+make run              # Ejecutar el servidor de desarrollo
+make build            # Construir el binario de la aplicación
+make test             # Ejecutar todas las pruebas
+make test-cover       # Ejecutar pruebas con cobertura
+make test-api         # Ejecutar pruebas completas de la API
+
+# Base de datos
+make seed-all         # Sembrar todos los datos de prueba
+make seed-users       # Sembrar solo usuarios de prueba
+make seed-categories  # Sembrar solo categorías
+make seed-products    # Sembrar solo productos
+make clear-db         # Limpiar todos los datos de la base de datos
+
+# Documentación
+make swagger          # Generar documentación Swagger
+make docs             # Abrir documentación de la API en el navegador
+
+# Utilidades
+make clean            # Limpiar artefactos de construcción
+make fmt              # Formatear código Go
+make lint             # Ejecutar linter (requiere golangci-lint)
+make tidy             # Ordenar módulos Go
+```
+
+## 📖 Documentación Interactiva de la API
+
+El proyecto incluye **documentación Swagger/OpenAPI** completa con capacidades de prueba interactiva:
+
+### Acceder a Swagger UI
+- **URL:** http://localhost:8080/swagger/index.html
+- **Características:** Pruebas interactivas de API, ejemplos de request/response, autenticación
+- **Endpoints:** 18 endpoints de API completamente documentados
+
+### Generar Documentación
+```bash
+# Generar/actualizar documentación Swagger
+make swagger
+
+# Abrir documentación en el navegador
+make docs
+```
+
+### Script de Pruebas de API
+```bash
+# Ejecutar pruebas completas de la API
+make test-api
+
+# Probar endpoints específicos
+./scripts/test-api.sh health      # Solo health check
+./scripts/test-api.sh auth        # Solo autenticación
+./scripts/test-api.sh products    # Solo API de productos
+./scripts/test-api.sh categories  # Solo API de categorías
+```
 
 ## 📚 Documentación de la API
 
@@ -260,56 +331,40 @@ ws.onmessage = function(event) {
 
 ## 🧪 Pruebas
 
-### Ejecutar Todas las Pruebas
+### Pruebas Completas de la API
 ```bash
-go test ./...
+# Ejecutar suite completo de pruebas de API
+make test-api
+
+# Probar endpoints específicos
+./scripts/test-api.sh health      # Health check
+./scripts/test-api.sh auth        # Autenticación
+./scripts/test-api.sh products    # CRUD de productos
+./scripts/test-api.sh categories  # CRUD de categorías
+./scripts/test-api.sh search      # Funcionalidad de búsqueda
+./scripts/test-api.sh history     # Historial de productos
+./scripts/test-api.sh admin       # Endpoints de administración
+./scripts/test-api.sh websocket   # Conexión WebSocket
 ```
 
-### Ejecutar Pruebas con Cobertura
+### Pruebas Unitarias y de Integración
 ```bash
-go test -cover ./...
-```
+# Ejecutar todas las pruebas de Go
+make test
 
-### Ejecutar Suite de Pruebas Específica
-```bash
+# Ejecutar pruebas con cobertura
+make test-cover
+
+# Ejecutar suites de pruebas específicas
 go test ./internal/repository/... -v
 go test ./internal/service/... -v
 go test ./internal/handler/... -v
-```
 
-### Pruebas de Integración
-```bash
+# Pruebas de integración
 go test ./internal/repository/... -tags=integration
 ```
 
-## 🔧 Desarrollo
 
-### Comandos Make Disponibles
-```bash
-make help          # Mostrar comandos disponibles
-make run           # Ejecutar servidor de desarrollo
-make build         # Construir la aplicación
-make test          # Ejecutar todas las pruebas
-make test-cover    # Ejecutar pruebas con cobertura
-make seed-all      # Sembrar todos los datos de prueba
-make clear-db      # Limpiar todos los datos
-make lint          # Ejecutar linter
-make fmt           # Formatear código
-```
-
-### Sembrado de Base de Datos
-```bash
-# Sembrar todos los datos
-make seed-all
-
-# Sembrar datos específicos
-make seed-users
-make seed-categories
-make seed-products
-
-# Limpiar base de datos
-make clear-db
-```
 
 ### Detalles de la Estructura del Proyecto
 
