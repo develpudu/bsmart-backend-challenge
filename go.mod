@@ -3,7 +3,7 @@ module bsmart-backend-challenge
 go 1.25.1
 
 require (
-	github.com/develpudu/bsmart-backend-challenge v0.1.0-develop
+	github.com/develpudu/bsmart-backend-challenge v0.1.2-develop
 	github.com/gin-gonic/gin v1.9.1
 	github.com/go-playground/validator/v10 v10.28.0
 	github.com/golang-jwt/jwt/v5 v5.3.0
