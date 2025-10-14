@@ -1,0 +1,200 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # Build and push Docker image
+  docker:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=tag
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Build binary releases
+  build:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      matrix:
+        goos: [linux, windows, darwin]
+        goarch: [amd64, arm64]
+        exclude:
+          - goos: windows
+            goarch: arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.25.1'
+
+      - name: Get dependencies
+        run: go mod download
+
+      - name: Build binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: |
+          # Create output directory
+          mkdir -p dist
+          
+          # Set binary extension for Windows
+          EXT=""
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            EXT=".exe"
+          fi
+          
+          # Build main server binary
+          go build -a -installsuffix cgo -ldflags="-w -s" \
+            -o "dist/bsmart-server-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" \
+            cmd/server/main.go
+          
+          # Build seeder binary
+          go build -a -installsuffix cgo -ldflags="-w -s" \
+            -o "dist/bsmart-seeder-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" \
+            cmd/seeder/main.go
+          
+          # Build migrator binary
+          go build -a -installsuffix cgo -ldflags="-w -s" \
+            -o "dist/bsmart-migrate-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" \
+            cmd/migrate/main.go
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: binaries-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/
+
+  # Create GitHub release
+  release:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [docker, build]
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v3
+        with:
+          path: artifacts
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          
+          # Copy all binaries to release assets
+          find artifacts -name "bsmart-*" -type f -exec cp {} release-assets/ \;
+          
+          # Create checksums
+          cd release-assets
+          sha256sum * > checksums.txt
+
+      - name: Extract tag name
+        id: tag
+        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Release ${{ steps.tag.outputs.tag }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            release-assets/*
+          body: |
+            ## BSmart Backend Challenge ${{ steps.tag.outputs.tag }}
+            
+            ### 🚀 What's New
+            
+            This release includes:
+            - Docker image: `ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.tag }}`
+            - Pre-built binaries for multiple platforms
+            - Database migration and seeding tools
+            
+            ### 📦 Docker Usage
+            
+            ```bash
+            docker pull ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.tag }}
+            docker run -p 8080:8080 ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.tag }}
+            ```
+            
+            ### 💾 Binary Usage
+            
+            Download the appropriate binary for your platform:
+            - **Linux AMD64**: `bsmart-server-linux-amd64`
+            - **Linux ARM64**: `bsmart-server-linux-arm64`
+            - **macOS AMD64**: `bsmart-server-darwin-amd64`
+            - **macOS ARM64**: `bsmart-server-darwin-arm64`
+            - **Windows AMD64**: `bsmart-server-windows-amd64.exe`
+            
+            ### 🛠️ Tools Included
+            
+            - **Server**: Main application server
+            - **Seeder**: Database seeding tool (`bsmart-seeder-*`)
+            - **Migrator**: Database migration tool (`bsmart-migrate-*`)
+            
+            ### ✅ Verification
+            
+            Verify downloads using the provided `checksums.txt` file:
+            ```bash
+            sha256sum -c checksums.txt
+            ```
