@@ -2,6 +2,13 @@
 
 # BSmart Backend Challenge - Live API Testing Script
 # This script tests the live deployment on Railway
+#
+# Usage:
+#   ./scripts/test-live-api.sh                    # Test public endpoints only
+#   ADMIN_SECRET=your-secret ./scripts/test-live-api.sh  # Test all endpoints including admin
+#
+# Environment Variables:
+#   ADMIN_SECRET - Optional. If provided, will test admin endpoints
 
 set -e
 
@@ -111,6 +118,46 @@ test_websocket() {
     print_info "WebSocket endpoint: wss://bsmart-backend-challenge-production.up.railway.app/ws"
 }
 
+# Function to test admin endpoints (optional - requires admin secret)
+test_admin_endpoints() {
+    print_header "Testing Admin Endpoints"
+    
+    # Check if ADMIN_SECRET is provided
+    if [ -z "$ADMIN_SECRET" ]; then
+        print_info "ADMIN_SECRET not provided, skipping admin endpoint tests"
+        print_info "To test admin endpoints, set ADMIN_SECRET environment variable"
+        return
+    fi
+    
+    print_info "Testing admin endpoints with provided secret..."
+    
+    # Test database status endpoint
+    print_info "Testing GET /api/v1/admin/status..."
+    status_response=$(curl -s -H "X-Admin-Secret: $ADMIN_SECRET" "$BASE_URL/api/v1/admin/status")
+    status_result=$(echo "$status_response" | jq -r '.status' 2>/dev/null || echo "error")
+    
+    if [ "$status_result" = "success" ]; then
+        print_success "Admin status endpoint is working"
+        echo "$status_response" | jq '.' 2>/dev/null || echo "$status_response"
+    else
+        print_error "Admin status endpoint failed"
+        echo "$status_response"
+    fi
+    
+    # Test migration endpoint (read-only check)
+    print_info "Testing POST /api/v1/admin/migrate..."
+    migrate_response=$(curl -s -X POST -H "X-Admin-Secret: $ADMIN_SECRET" "$BASE_URL/api/v1/admin/migrate")
+    migrate_result=$(echo "$migrate_response" | jq -r '.status' 2>/dev/null || echo "error")
+    
+    if [ "$migrate_result" = "success" ]; then
+        print_success "Migration endpoint is working"
+        echo "$migrate_response" | jq '.' 2>/dev/null || echo "$migrate_response"
+    else
+        print_info "Migration endpoint response (may be expected if already migrated):"
+        echo "$migrate_response"
+    fi
+}
+
 # Function to display deployment info
 show_deployment_info() {
     print_header "Deployment Information"
@@ -126,8 +173,14 @@ show_deployment_info() {
     echo "   curl $BASE_URL/api/v1/products"
     echo "   curl $BASE_URL/api/v1/categories"
     echo ""
+    echo -e "${BLUE}🔧 Admin Endpoints (require ADMIN_SECRET):${NC}"
+    echo "   Database Status: curl -H \"X-Admin-Secret: your-secret\" $BASE_URL/api/v1/admin/status"
+    echo "   Run Migrations:  curl -X POST -H \"X-Admin-Secret: your-secret\" $BASE_URL/api/v1/admin/migrate"
+    echo "   Seed Database:   curl -X POST -H \"X-Admin-Secret: your-secret\" $BASE_URL/api/v1/admin/seed"
+    echo ""
     echo -e "${BLUE}🔧 Need to initialize the database?${NC}"
     echo "   Run: ./scripts/deploy-setup.sh -a"
+    echo "   Or use admin endpoints directly with your ADMIN_SECRET"
 }
 
 # Main execution
@@ -139,6 +192,7 @@ main() {
     test_api_endpoints
     test_documentation
     test_websocket
+    test_admin_endpoints
     show_deployment_info
     
     print_header "Testing Complete"

@@ -314,6 +314,51 @@ GET /api/v1/search?type=product&q=smartphone&page=1&page_size=10
 GET /api/v1/search?type=category&q=electronics
 ```
 
+### Admin Endpoints
+
+**⚠️ Security Notice**: These endpoints require the `X-Admin-Secret` header and should only be used for initial deployment setup. Remove or secure these endpoints in production.
+
+#### Database Status
+Check the current status of database tables:
+```bash
+GET /api/v1/admin/status
+X-Admin-Secret: your-admin-secret
+```
+
+#### Run Database Migrations
+Safely run database migrations (handles existing tables):
+```bash
+POST /api/v1/admin/migrate
+X-Admin-Secret: your-admin-secret
+```
+
+#### Seed Database
+Populate database with test data:
+```bash
+# Seed with existing data preserved
+POST /api/v1/admin/seed
+X-Admin-Secret: your-admin-secret
+
+# Clear existing data and seed fresh
+POST /api/v1/admin/seed?clear=true
+X-Admin-Secret: your-admin-secret
+```
+
+**Live Deployment Examples:**
+```bash
+# Check database status
+curl -H "X-Admin-Secret: your-secret" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/status
+
+# Run migrations
+curl -X POST -H "X-Admin-Secret: your-secret" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/migrate
+
+# Seed database
+curl -X POST -H "X-Admin-Secret: your-secret" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/seed
+```
+
 ### WebSocket API
 
 Connect to `ws://localhost:8080/ws` to receive real-time events:
