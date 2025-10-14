@@ -34,7 +34,7 @@
 // @contact.email team@bsmart.com
 // @license.name MIT
 // @license.url http://opensource.org/licenses/MIT
-// @host bsmart-backend-challenge.vercel.app
+// @host bsmart-backend-challenge-production.up.railway.app
 // @BasePath /api/v1
 // @schemes https http
 // @securityDefinitions.apikey BearerAuth

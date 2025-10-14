@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # BSmart Backend Challenge - Deployment Setup Script
-# This script helps set up the deployment after it's live on Vercel
+# This script helps set up the deployment after it's live on Railway
 
 set -e
 
@@ -12,7 +12,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Configuration
-VERCEL_URL="https://bsmart-backend-challenge.vercel.app"
+RAILWAY_URL="https://bsmart-backend-challenge-production.up.railway.app"
 ADMIN_SECRET="dev-admin-secret-123"
 
 # Function to print colored output
@@ -30,8 +30,8 @@ print_error() {
 
 # Function to check if required variables are set
 check_requirements() {
-    if [ -z "$VERCEL_URL" ]; then
-        print_error "VERCEL_URL is not set. Please set it to your Vercel deployment URL."
+    if [ -z "$RAILWAY_URL" ]; then
+        print_error "RAILWAY_URL is not set. Please set it to your Railway deployment URL."
         exit 1
     fi
 
@@ -48,7 +48,7 @@ run_migrations() {
     response=$(curl -s -w "%{http_code}" -X POST \
         -H "Content-Type: application/json" \
         -H "X-Admin-Secret: $ADMIN_SECRET" \
-        "$VERCEL_URL/api/v1/admin/migrate")
+        "$RAILWAY_URL/api/v1/admin/migrate")
     
     http_code="${response: -3}"
     body="${response%???}"
@@ -70,7 +70,7 @@ seed_database() {
     response=$(curl -s -w "%{http_code}" -X POST \
         -H "Content-Type: application/json" \
         -H "X-Admin-Secret: $ADMIN_SECRET" \
-        "$VERCEL_URL/api/v1/admin/seed")
+        "$RAILWAY_URL/api/v1/admin/seed")
     
     http_code="${response: -3}"
     body="${response%???}"
@@ -91,12 +91,12 @@ test_api() {
     
     # Test health check
     print_status "Testing health check..."
-    health_response=$(curl -s "$VERCEL_URL/health")
+    health_response=$(curl -s "$RAILWAY_URL/health")
     echo "$health_response" | jq '.' 2>/dev/null || echo "$health_response"
     
     # Test products endpoint
     print_status "Testing products endpoint..."
-    products_response=$(curl -s "$VERCEL_URL/api/v1/products")
+    products_response=$(curl -s "$RAILWAY_URL/api/v1/products")
     echo "$products_response" | jq '.' 2>/dev/null || echo "$products_response"
     
     print_status "API testing completed!"
@@ -107,7 +107,7 @@ usage() {
     echo "Usage: $0 [OPTIONS]"
     echo ""
     echo "Options:"
-    echo "  -u, --url URL        Vercel deployment URL (required)"
+    echo "  -u, --url URL        Railway deployment URL (required)"
     echo "  -s, --secret SECRET  Admin secret for migrations (required)"
     echo "  -m, --migrate        Run database migrations only"
     echo "  -d, --seed           Seed database only"
@@ -116,8 +116,8 @@ usage() {
     echo "  -h, --help           Show this help message"
     echo ""
     echo "Examples:"
-    echo "  $0 -u https://your-app.vercel.app -s your-secret -a"
-    echo "  $0 --url https://your-app.vercel.app --secret your-secret --migrate"
+    echo "  $0 -u https://your-app.up.railway.app -s your-secret -a"
+    echo "  $0 --url https://your-app.up.railway.app --secret your-secret --migrate"
 }
 
 # Parse command line arguments
@@ -129,7 +129,7 @@ ALL=true
 while [[ $# -gt 0 ]]; do
     case $1 in
         -u|--url)
-            VERCEL_URL="$2"
+            RAILWAY_URL="$2"
             shift 2
             ;;
         -s|--secret)
