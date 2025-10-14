@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # BSmart Backend Challenge - Live API Testing Script
-# This script tests the live deployment on Vercel
+# This script tests the live deployment on Railway
 
 set -e
 
