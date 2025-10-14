@@ -24,9 +24,7 @@ services:
 
   # BSmart Backend Application
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/develpudu/bsmart-backend-challenge:latest
     container_name: bsmart-app
     environment:
       # Server Configuration

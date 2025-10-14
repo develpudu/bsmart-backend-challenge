@@ -75,7 +75,14 @@ The project follows **Clean Architecture** principles with clear separation of c
 
 2. **Start with Docker Compose**
    ```bash
+   # Production (uses published Docker image)
    docker-compose up -d
+   
+   # Development (builds from source)
+   docker-compose -f docker-compose.dev.yml up -d
+   
+   # Production with specific version
+   APP_VERSION=v0.3.0 docker-compose -f docker-compose.prod.yml up -d
    ```
 
 3. **Seed the database**
@@ -434,13 +441,25 @@ go test ./internal/repository/... -tags=integration
 
 ## 🐳 Docker Deployment
 
+### Docker Compose Files
+
+The project includes multiple Docker Compose configurations:
+
+- **`docker-compose.yml`**: Production setup using published Docker images
+- **`docker-compose.dev.yml`**: Development setup that builds from source
+- **`docker-compose.prod.yml`**: Production with environment variables and resource limits
+
 ### Build and Run
 ```bash
-# Build the image
-docker build -t bsmart-backend .
-
-# Run with docker-compose
+# Pull and run published image (recommended)
+docker pull ghcr.io/develpudu/bsmart-backend-challenge:latest
 docker-compose up -d
+
+# Development (builds from source)
+docker-compose -f docker-compose.dev.yml up -d
+
+# Production with specific version
+APP_VERSION=v0.3.0 docker-compose -f docker-compose.prod.yml up -d
 
 # View logs
 docker-compose logs -f app
@@ -454,8 +473,8 @@ docker-compose down
 # Use production docker-compose
 docker-compose -f docker-compose.prod.yml up -d
 
-# Scale the application
-docker-compose up -d --scale app=3
+# Scale the application (production)
+docker-compose -f docker-compose.prod.yml up -d --scale app=3
 ```
 
 ## 🔒 Security Features
