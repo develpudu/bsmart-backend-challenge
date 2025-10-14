@@ -21,6 +21,58 @@ services:
       retries: 5
       start_period: 10s
 
+  # BSmart Backend Application (Development)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bsmart-app-dev
+    environment:
+      # Server Configuration
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      
+      # Database Configuration
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: password
+      DATABASE_DBNAME: bsmart_challenge
+      DATABASE_SSLMODE: disable
+      
+      # JWT Configuration
+      JWT_SECRET: DLuduc+0aZ2rZ9eDdkQC5O3Mjnto9saEKmHKP+R/Cf4=
+      JWT_EXPIRATION: 24h
+
+      # Admin Secret (for deployment endpoints)
+      ADMIN_SECRET: dev-admin-secret-123
+      
+      # Logger Configuration
+      LOGGER_LEVEL: debug
+      LOGGER_FORMAT: json
+      
+      # WebSocket Configuration
+      WS_READ_BUFFER_SIZE: 1024
+      WS_WRITE_BUFFER_SIZE: 1024
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bsmart-dev-network
+    volumes:
+      - app_dev_logs:/app/logs
+      # Mount source code for development (optional)
+      - .:/app/src:ro
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
   # Redis (optional, for future caching needs)
   redis:
     image: redis:7-alpine
@@ -42,6 +94,8 @@ volumes:
   postgres_dev_data:
     driver: local
   redis_dev_data:
+    driver: local
+  app_dev_logs:
     driver: local
 
 networks:

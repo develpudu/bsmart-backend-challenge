@@ -75,7 +75,14 @@ The project follows **Clean Architecture** principles with clear separation of c
 
 2. **Start with Docker Compose**
    ```bash
+   # Production (uses published Docker image)
    docker-compose up -d
+   
+   # Development (builds from source)
+   docker-compose -f docker-compose.dev.yml up -d
+   
+   # Production with specific version
+   APP_VERSION=v0.3.0 docker-compose -f docker-compose.prod.yml up -d
    ```
 
 3. **Seed the database**
@@ -314,6 +321,51 @@ GET /api/v1/search?type=product&q=smartphone&page=1&page_size=10
 GET /api/v1/search?type=category&q=electronics
 ```
 
+### Admin Endpoints
+
+**⚠️ Security Notice**: These endpoints require the `X-Admin-Secret` header and should only be used for initial deployment setup. Remove or secure these endpoints in production.
+
+#### Database Status
+Check the current status of database tables:
+```bash
+GET /api/v1/admin/status
+X-Admin-Secret: your-admin-secret
+```
+
+#### Run Database Migrations
+Safely run database migrations (handles existing tables):
+```bash
+POST /api/v1/admin/migrate
+X-Admin-Secret: your-admin-secret
+```
+
+#### Seed Database
+Populate database with test data:
+```bash
+# Seed with existing data preserved
+POST /api/v1/admin/seed
+X-Admin-Secret: your-admin-secret
+
+# Clear existing data and seed fresh
+POST /api/v1/admin/seed?clear=true
+X-Admin-Secret: your-admin-secret
+```
+
+**Live Deployment Examples:**
+```bash
+# Check database status
+curl -H "X-Admin-Secret: your-secret" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/status
+
+# Run migrations
+curl -X POST -H "X-Admin-Secret: your-secret" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/migrate
+
+# Seed database
+curl -X POST -H "X-Admin-Secret: your-secret" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/seed
+```
+
 ### WebSocket API
 
 Connect to `ws://localhost:8080/ws` to receive real-time events:
@@ -389,13 +441,25 @@ go test ./internal/repository/... -tags=integration
 
 ## 🐳 Docker Deployment
 
+### Docker Compose Files
+
+The project includes multiple Docker Compose configurations:
+
+- **`docker-compose.yml`**: Production setup using published Docker images
+- **`docker-compose.dev.yml`**: Development setup that builds from source
+- **`docker-compose.prod.yml`**: Production with environment variables and resource limits
+
 ### Build and Run
 ```bash
-# Build the image
-docker build -t bsmart-backend .
-
-# Run with docker-compose
+# Pull and run published image (recommended)
+docker pull ghcr.io/develpudu/bsmart-backend-challenge:latest
 docker-compose up -d
+
+# Development (builds from source)
+docker-compose -f docker-compose.dev.yml up -d
+
+# Production with specific version
+APP_VERSION=v0.3.0 docker-compose -f docker-compose.prod.yml up -d
 
 # View logs
 docker-compose logs -f app
@@ -409,8 +473,8 @@ docker-compose down
 # Use production docker-compose
 docker-compose -f docker-compose.prod.yml up -d
 
-# Scale the application
-docker-compose up -d --scale app=3
+# Scale the application (production)
+docker-compose -f docker-compose.prod.yml up -d --scale app=3
 ```
 
 ## 🔒 Security Features

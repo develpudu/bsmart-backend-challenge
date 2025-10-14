@@ -194,6 +194,8 @@ main() {
     
     print_status "Deployment setup completed!"
     print_warning "Remember to remove the admin endpoints after initial setup for security!"
+    print_status "💡 Tip: Use './scripts/test-live-api.sh' to test all endpoints"
+    print_status "💡 Tip: Use 'ADMIN_SECRET=your-secret ./scripts/test-live-api.sh' to test admin endpoints"
 }
 
 # Run main function

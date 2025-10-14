@@ -1,0 +1,231 @@
+name: Manual Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., v1.0.0)'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark as pre-release'
+        required: false
+        type: boolean
+        default: false
+      draft:
+        description: 'Create as draft'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  # Validate inputs
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.validate.outputs.version }}
+    
+    steps:
+      - name: Validate version format
+        id: validate
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          
+          # Ensure version starts with 'v'
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-.*)?$ ]]; then
+            echo "Error: Version must follow semantic versioning format (e.g., v1.0.0, v1.0.0-beta.1)"
+            exit 1
+          fi
+          
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "✅ Version format is valid: $VERSION"
+
+  # Create and push tag
+  create-tag:
+    runs-on: ubuntu-latest
+    needs: validate
+    permissions:
+      contents: write
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Check if tag exists
+        run: |
+          if git rev-parse "${{ needs.validate.outputs.version }}" >/dev/null 2>&1; then
+            echo "Error: Tag ${{ needs.validate.outputs.version }} already exists"
+            exit 1
+          fi
+
+      - name: Create and push tag
+        run: |
+          git tag -a "${{ needs.validate.outputs.version }}" -m "Release ${{ needs.validate.outputs.version }}"
+          git push origin "${{ needs.validate.outputs.version }}"
+          echo "✅ Created and pushed tag: ${{ needs.validate.outputs.version }}"
+
+  # Build Docker image
+  docker:
+    runs-on: ubuntu-latest
+    needs: [validate, create-tag]
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.version }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ needs.validate.outputs.version }}
+            ghcr.io/${{ github.repository }}:latest
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Build binaries
+  build:
+    runs-on: ubuntu-latest
+    needs: [validate, create-tag]
+    strategy:
+      matrix:
+        goos: [linux, windows, darwin]
+        goarch: [amd64, arm64]
+        exclude:
+          - goos: windows
+            goarch: arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.version }}
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.25.1'
+
+      - name: Build binaries
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: |
+          mkdir -p dist
+          
+          EXT=""
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            EXT=".exe"
+          fi
+          
+          # Build with version info
+          LDFLAGS="-w -s -X main.version=${{ needs.validate.outputs.version }} -X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          
+          go build -a -installsuffix cgo -ldflags="$LDFLAGS" \
+            -o "dist/bsmart-server-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" \
+            cmd/server/main.go
+          
+          go build -a -installsuffix cgo -ldflags="$LDFLAGS" \
+            -o "dist/bsmart-seeder-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" \
+            cmd/seeder/main.go
+          
+          go build -a -installsuffix cgo -ldflags="$LDFLAGS" \
+            -o "dist/bsmart-migrate-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" \
+            cmd/migrate/main.go
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: binaries-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/
+
+  # Create GitHub release
+  release:
+    runs-on: ubuntu-latest
+    needs: [validate, create-tag, docker, build]
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.version }}
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v3
+        with:
+          path: artifacts
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          find artifacts -name "bsmart-*" -type f -exec cp {} release-assets/ \;
+          cd release-assets
+          sha256sum * > checksums.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ needs.validate.outputs.version }}
+          name: Release ${{ needs.validate.outputs.version }}
+          draft: ${{ github.event.inputs.draft == 'true' }}
+          prerelease: ${{ github.event.inputs.prerelease == 'true' }}
+          generate_release_notes: true
+          files: |
+            release-assets/*
+          body: |
+            ## BSmart Backend Challenge ${{ needs.validate.outputs.version }}
+            
+            🚀 **Manual Release**
+            
+            This release was created manually and includes:
+            - Docker image: `ghcr.io/${{ github.repository }}:${{ needs.validate.outputs.version }}`
+            - Pre-built binaries for multiple platforms
+            - Database migration and seeding tools
+            
+            ### Quick Start
+            
+            ```bash
+            # Using Docker
+            docker pull ghcr.io/${{ github.repository }}:${{ needs.validate.outputs.version }}
+            docker run -p 8080:8080 ghcr.io/${{ github.repository }}:${{ needs.validate.outputs.version }}
+            
+            # Using binary (Linux)
+            wget https://github.com/${{ github.repository }}/releases/download/${{ needs.validate.outputs.version }}/bsmart-server-linux-amd64
+            chmod +x bsmart-server-linux-amd64
+            ./bsmart-server-linux-amd64
+            ```
+            
+            ### Verification
+            
+            ```bash
+            sha256sum -c checksums.txt
+            ```

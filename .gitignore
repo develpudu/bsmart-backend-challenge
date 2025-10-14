@@ -2,6 +2,8 @@
 !/.gitignore
 !/.env.*
 !/.dockerignore
+!/.github/
+!/.github/**
 bin/main
 main
 bin/seeder

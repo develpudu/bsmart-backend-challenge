@@ -142,6 +142,7 @@ func (s *Server) setupRoutes() {
 		{
 			admin.POST("/migrate", s.handlers.Admin.MigrateDatabase)
 			admin.POST("/seed", s.handlers.Admin.SeedDatabase)
+			admin.GET("/status", s.handlers.Admin.DatabaseStatus)
 		}
 	}
 }

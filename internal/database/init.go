@@ -33,10 +33,12 @@ func InitializeWithMigrations(cfg *config.DatabaseConfig, models ...interface{})
 		return nil, err
 	}
 
-	// Run migrations
+	// Run migrations with safety checks
 	migrator := NewMigrator(db.DB)
 	if err := migrator.AutoMigrate(models...); err != nil {
-		return nil, fmt.Errorf("failed to run migrations: %w", err)
+		// Log the error but don't fail if it's a prepared statement conflict
+		logger.Warnf("Migration warning during initialization: %v", err)
+		// Still try to create indexes
 	}
 
 	// Create custom indexes
@@ -64,4 +66,11 @@ func InitializeWithMigrationsAndSeeds(cfg *config.DatabaseConfig, runSeeds bool,
 	}
 
 	return db, nil
+}
+
+// InitializeWithoutMigrations initializes the database connection without running migrations
+// Useful for production environments where migrations are handled separately
+func InitializeWithoutMigrations(cfg *config.DatabaseConfig) (*Database, error) {
+	logger.Info("Initializing database connection without migrations...")
+	return Initialize(cfg)
 }

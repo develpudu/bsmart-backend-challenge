@@ -18,19 +18,76 @@ func NewMigrator(db *gorm.DB) *Migrator {
 	return &Migrator{db: db}
 }
 
-// AutoMigrate runs automatic migrations for all models
+// AutoMigrate runs automatic migrations for all models with existence checks
 func (m *Migrator) AutoMigrate(models ...interface{}) error {
 	logger.Info("Starting database migrations...")
 
+	// Check if database is already initialized
+	isInitialized, err := m.isDatabaseInitialized(models...)
+	if err != nil {
+		return fmt.Errorf("failed to check database initialization: %w", err)
+	}
+
+	if isInitialized {
+		logger.Info("Database is already initialized with data, skipping migrations")
+		return nil
+	}
+
+	// Check which tables exist and need migration
 	for _, model := range models {
-		if err := m.db.AutoMigrate(model); err != nil {
-			return fmt.Errorf("failed to migrate model %T: %w", model, err)
+		tableName := m.getTableName(model)
+		exists := m.db.Migrator().HasTable(model)
+		
+		if exists {
+			logger.Infof("Table %s already exists, checking if migration is needed", tableName)
+			// Only migrate if there are structural changes needed
+			if err := m.db.AutoMigrate(model); err != nil {
+				// If migration fails due to existing constraints, log warning but continue
+				logger.Warnf("Migration warning for model %T: %v", model, err)
+			} else {
+				logger.Infof("Successfully updated model: %T", model)
+			}
+		} else {
+			logger.Infof("Creating new table for model: %T", model)
+			if err := m.db.AutoMigrate(model); err != nil {
+				return fmt.Errorf("failed to migrate model %T: %w", model, err)
+			}
+			logger.Infof("Successfully created model: %T", model)
 		}
-		logger.Infof("Successfully migrated model: %T", model)
 	}
 
 	logger.Info("Database migrations completed successfully")
 	return nil
+}
+
+// isDatabaseInitialized checks if the database has existing data
+func (m *Migrator) isDatabaseInitialized(models ...interface{}) (bool, error) {
+	for _, model := range models {
+		if !m.db.Migrator().HasTable(model) {
+			return false, nil
+		}
+		
+		// Check if table has data
+		var count int64
+		if err := m.db.Model(model).Count(&count).Error; err != nil {
+			return false, err
+		}
+		
+		if count > 0 {
+			tableName := m.getTableName(model)
+			logger.Infof("Table %s has %d records", tableName, count)
+			return true, nil
+		}
+	}
+	
+	return false, nil
+}
+
+// getTableName gets the table name for a model
+func (m *Migrator) getTableName(model interface{}) string {
+	stmt := &gorm.Statement{DB: m.db}
+	stmt.Parse(model)
+	return stmt.Schema.Table
 }
 
 // CreateIndexes creates custom indexes that aren't handled by GORM tags

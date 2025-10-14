@@ -314,6 +314,51 @@ GET /api/v1/search?type=product&q=smartphone&page=1&page_size=10
 GET /api/v1/search?type=category&q=electronics
 ```
 
+### Endpoints de Administración
+
+**⚠️ Aviso de Seguridad**: Estos endpoints requieren el header `X-Admin-Secret` y solo deben usarse para la configuración inicial del despliegue. Remover o asegurar estos endpoints en producción.
+
+#### Estado de la Base de Datos
+Verificar el estado actual de las tablas de la base de datos:
+```bash
+GET /api/v1/admin/status
+X-Admin-Secret: tu-secreto-admin
+```
+
+#### Ejecutar Migraciones de Base de Datos
+Ejecutar migraciones de base de datos de forma segura (maneja tablas existentes):
+```bash
+POST /api/v1/admin/migrate
+X-Admin-Secret: tu-secreto-admin
+```
+
+#### Poblar Base de Datos
+Poblar la base de datos con datos de prueba:
+```bash
+# Poblar preservando datos existentes
+POST /api/v1/admin/seed
+X-Admin-Secret: tu-secreto-admin
+
+# Limpiar datos existentes y poblar desde cero
+POST /api/v1/admin/seed?clear=true
+X-Admin-Secret: tu-secreto-admin
+```
+
+**Ejemplos de Despliegue en Vivo:**
+```bash
+# Verificar estado de base de datos
+curl -H "X-Admin-Secret: tu-secreto" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/status
+
+# Ejecutar migraciones
+curl -X POST -H "X-Admin-Secret: tu-secreto" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/migrate
+
+# Poblar base de datos
+curl -X POST -H "X-Admin-Secret: tu-secreto" \
+  https://bsmart-backend-challenge-production.up.railway.app/api/v1/admin/seed
+```
+
 ### API WebSocket
 
 Conectar a `ws://localhost:8080/ws` para recibir eventos en tiempo real:
