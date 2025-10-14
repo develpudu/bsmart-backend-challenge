@@ -221,7 +221,7 @@ definitions:
       total_connections:
         type: integer
     type: object
-host: bsmart-backend-challenge.vercel.app
+host: bsmart-backend-challenge-production.up.railway.app
 info:
   contact:
     email: team@bsmart.com

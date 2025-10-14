@@ -4,11 +4,11 @@ A comprehensive RESTful API with real-time WebSocket communication for product a
 
 ## 🌐 Live Demo
 
-**API Base URL**: https://bsmart-backend-challenge.vercel.app
+**API Base URL**: https://bsmart-backend-challenge-production.up.railway.app
 
-**Documentation**: https://bsmart-backend-challenge.vercel.app/swagger/index.html
+**Documentation**: https://bsmart-backend-challenge-production.up.railway.app/swagger/index.html
 
-**WebSocket Endpoint**: wss://bsmart-backend-challenge.vercel.app/ws
+**WebSocket Endpoint**: wss://bsmart-backend-challenge-production.up.railway.app/ws
 
 ## 🚀 Features
 

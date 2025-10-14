@@ -1702,7 +1702,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0.0",
-	Host:             "bsmart-backend-challenge.vercel.app",
+	Host:             "bsmart-backend-challenge-production.up.railway.app",
 	BasePath:         "/api/v1",
 	Schemes:          []string{"https", "http"},
 	Title:            "BSmart Backend Challenge API",

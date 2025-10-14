@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/develpudu/bsmart-backend-challenge/internal/database"
+	"github.com/develpudu/bsmart-backend-challenge/internal/database/seeders"
 	"github.com/develpudu/bsmart-backend-challenge/internal/domain/models"
 	"github.com/develpudu/bsmart-backend-challenge/internal/logger"
 
@@ -83,13 +84,42 @@ func (h *AdminHandler) SeedDatabase(c *gin.Context) {
 
 	logger.Info("Seeding database via API...")
 
-	// TODO: Implement seeding logic here
-	// For now, just return success
+	// Create seeder manager and run all seeders
+	seederManager := seeders.NewSeederManager(h.db)
+	
+	// Check if we should clear existing data first
+	clearData := c.Query("clear") == "true"
+	if clearData {
+		logger.Info("Clearing existing data before seeding...")
+		err := seederManager.ClearAll()
+		if err != nil {
+			logger.Errorf("Failed to clear database: %v", err)
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error":   "Failed to clear database",
+				"details": err.Error(),
+			})
+			return
+		}
+		logger.Info("Database cleared successfully")
+	}
+
+	// Run all seeders
+	err := seederManager.SeedAll()
+	if err != nil {
+		logger.Errorf("Failed to seed database: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error":   "Database seeding failed",
+			"details": err.Error(),
+		})
+		return
+	}
+
 	logger.Info("Database seeding completed successfully via API")
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Database seeding completed successfully",
 		"status":  "success",
-		"note":    "Seeding logic needs to be implemented",
+		"seeders": []string{"users", "categories", "products"},
+		"note":    "Use ?clear=true to clear existing data before seeding",
 	})
 }

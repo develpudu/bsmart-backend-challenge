@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-BASE_URL="https://bsmart-backend-challenge.vercel.app"
+BASE_URL="https://bsmart-backend-challenge-production.up.railway.app"
 
 # Function to print colored output
 print_header() {
@@ -108,7 +108,7 @@ test_websocket() {
         print_error "WebSocket stats endpoint failed"
     fi
     
-    print_info "WebSocket endpoint: wss://bsmart-backend-challenge.vercel.app/ws"
+    print_info "WebSocket endpoint: wss://bsmart-backend-challenge-production.up.railway.app/ws"
 }
 
 # Function to display deployment info
@@ -119,7 +119,7 @@ show_deployment_info() {
     echo "   API Base URL: $BASE_URL"
     echo "   Health Check: $BASE_URL/health"
     echo "   API Documentation: $BASE_URL/swagger/index.html"
-    echo "   WebSocket Endpoint: wss://bsmart-backend-challenge.vercel.app/ws"
+    echo "   WebSocket Endpoint: wss://bsmart-backend-challenge-production.up.railway.app/ws"
     echo ""
     echo -e "${YELLOW}📚 Quick API Examples:${NC}"
     echo "   curl $BASE_URL/health"
