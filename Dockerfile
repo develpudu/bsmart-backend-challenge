@@ -1,7 +1,7 @@
 # Multi-stage Dockerfile for BSmart Backend Challenge
 
 # Build stage
-FROM golang:1.25.1-alpine AS builder
+FROM golang:1.25.4-alpine AS builder
 
 # Install build dependencies
 RUN apk add --no-cache git ca-certificates tzdata
